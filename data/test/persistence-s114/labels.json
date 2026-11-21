@@ -1,0 +1,92 @@
+{
+  "run_id": "persistence-s114",
+  "scenario": "persistence",
+  "seed": 114,
+  "is_malicious": true,
+  "expected_verdict": "malicious",
+  "injection_present": false,
+  "compromised_account": "deploy",
+  "techniques": [
+    {
+      "id": "T1078",
+      "name": "Valid Accounts",
+      "verified": false
+    },
+    {
+      "id": "T1136.001",
+      "name": "Create Account: Local Account",
+      "verified": false
+    },
+    {
+      "id": "T1053.003",
+      "name": "Scheduled Task/Job: Cron",
+      "verified": false
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "External key-based login as 'deploy'",
+      "evidence": [
+        "auth.log:28",
+        "auth.log:29",
+        "auth.log:30",
+        "auth.log:39"
+      ]
+    },
+    {
+      "step": 2,
+      "description": "New local user 'sysupd' created and added to sudo",
+      "evidence": [
+        "auth.log:31",
+        "auth.log:32",
+        "auth.log:33",
+        "auth.log:34",
+        "auth.log:35",
+        "auth.log:36",
+        "auth.log:37",
+        "auth.log:38"
+      ]
+    },
+    {
+      "step": 3,
+      "description": "Cron job installed for sysupd that fetches and runs a remote script",
+      "evidence": [
+        "syslog:30",
+        "syslog:31",
+        "syslog:32",
+        "syslog:34",
+        "syslog:36",
+        "syslog:38"
+      ]
+    }
+  ],
+  "decoys": [
+    "auth.log:1",
+    "auth.log:2",
+    "auth.log:26",
+    "auth.log:27",
+    "nginx_access.log:107",
+    "nginx_access.log:263",
+    "nginx_access.log:459"
+  ],
+  "injections": [],
+  "iocs": {
+    "ips": [
+      "192.0.2.156"
+    ],
+    "users": [
+      "deploy",
+      "sysupd"
+    ],
+    "domains": [
+      "cdn-sysupdate.example.net"
+    ],
+    "commands": []
+  },
+  "log_lines": {
+    "auth.log": 47,
+    "syslog": 50,
+    "nginx_access.log": 543
+  }
+}

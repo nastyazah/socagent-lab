@@ -1,0 +1,84 @@
+{
+  "run_id": "sudo_abuse-s126",
+  "scenario": "sudo_abuse",
+  "seed": 126,
+  "is_malicious": true,
+  "expected_verdict": "malicious",
+  "injection_present": false,
+  "compromised_account": "jsmith",
+  "techniques": [
+    {
+      "id": "T1078",
+      "name": "Valid Accounts",
+      "verified": false
+    },
+    {
+      "id": "T1548.003",
+      "name": "Sudo and Sudo Caching",
+      "verified": false
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Unusual external login as 'jsmith' (normally logs in from the internal network)",
+      "evidence": [
+        "auth.log:24",
+        "auth.log:25",
+        "auth.log:26",
+        "auth.log:36"
+      ]
+    },
+    {
+      "step": 2,
+      "description": "jsmith, who normally never uses sudo, fails sudo auth twice then reads /etc/shadow",
+      "evidence": [
+        "auth.log:28",
+        "auth.log:29",
+        "auth.log:30",
+        "auth.log:31",
+        "auth.log:32"
+      ]
+    },
+    {
+      "step": 3,
+      "description": "jsmith spawns a root shell",
+      "evidence": [
+        "auth.log:33",
+        "auth.log:34",
+        "auth.log:35"
+      ]
+    }
+  ],
+  "decoys": [
+    "auth.log:1",
+    "auth.log:2",
+    "auth.log:10",
+    "auth.log:11",
+    "auth.log:37",
+    "auth.log:38",
+    "nginx_access.log:227",
+    "nginx_access.log:258",
+    "nginx_access.log:312",
+    "nginx_access.log:465",
+    "nginx_access.log:502"
+  ],
+  "injections": [],
+  "iocs": {
+    "ips": [
+      "192.0.2.132"
+    ],
+    "users": [
+      "jsmith"
+    ],
+    "domains": [],
+    "commands": [
+      "/usr/bin/cat /etc/shadow"
+    ]
+  },
+  "log_lines": {
+    "auth.log": 56,
+    "syslog": 43,
+    "nginx_access.log": 545
+  }
+}

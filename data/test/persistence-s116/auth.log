@@ -1,0 +1,51 @@
+Nov 17 07:37:52 web01 sshd[16955]: Invalid user admin from 192.0.2.44 port 48911
+Nov 17 07:37:53 web01 sshd[16955]: Connection closed by invalid user admin 192.0.2.44 port 51959 [preauth]
+Nov 17 08:04:25 web01 sshd[11669]: Accepted publickey for opsadmin from 10.0.0.8 port 56632 ssh2: RSA SHA256:hwl8NGnOwjupvjFWimST45DaD4OhXBGrz+JVtKqAYNw
+Nov 17 08:04:25 web01 sshd[11669]: pam_unix(sshd:session): session opened for user opsadmin(uid=1000) by (uid=0)
+Nov 17 08:04:25 web01 systemd-logind[612]: New session 399 of user opsadmin.
+Nov 17 08:05:25 web01 sudo:   opsadmin : TTY=pts/0 ; PWD=/home/opsadmin ; USER=root ; COMMAND=/usr/bin/apt update
+Nov 17 08:05:25 web01 sudo: pam_unix(sudo:session): session opened for user root(uid=0) by opsadmin(uid=1000)
+Nov 17 08:05:27 web01 sudo: pam_unix(sudo:session): session closed for user root
+Nov 17 08:19:25 web01 sshd[11669]: pam_unix(sshd:session): session closed for user opsadmin
+Nov 17 09:35:00 web01 sshd[15858]: Accepted publickey for deploy from 198.51.100.215 port 61657 ssh2: RSA SHA256:N39A+oo/+pVEuSaZh9krxs49qgchW4AOGRzPlyzjFyE
+Nov 17 09:35:00 web01 sshd[15858]: pam_unix(sshd:session): session opened for user deploy(uid=1001) by (uid=0)
+Nov 17 09:35:00 web01 systemd-logind[612]: New session 691 of user deploy.
+Nov 17 09:35:51 web01 sudo:   deploy : TTY=pts/1 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/sbin/useradd -m -s /bin/bash sysupd
+Nov 17 09:35:51 web01 sudo: pam_unix(sudo:session): session opened for user root(uid=0) by deploy(uid=1001)
+Nov 17 09:35:52 web01 useradd[18209]: new user: name=sysupd, UID=1004, GID=1004, home=/home/sysupd, shell=/bin/bash, from=/dev/pts/1
+Nov 17 09:36:09 web01 sudo: pam_unix(sudo:session): session closed for user root
+Nov 17 09:36:14 web01 sudo:   deploy : TTY=pts/1 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/sbin/usermod -aG sudo sysupd
+Nov 17 09:36:14 web01 sudo: pam_unix(sudo:session): session opened for user root(uid=0) by deploy(uid=1001)
+Nov 17 09:36:15 web01 usermod[24974]: add 'sysupd' to group 'sudo'
+Nov 17 09:36:32 web01 sudo: pam_unix(sudo:session): session closed for user root
+Nov 17 09:42:43 web01 sshd[17299]: Accepted publickey for jsmith from 10.0.0.24 port 46518 ssh2: RSA SHA256:/jgHOYLhbi0FY62+AUU8dtKz4FJARMXSq1BIZl1BL5m
+Nov 17 09:42:43 web01 sshd[17299]: pam_unix(sshd:session): session opened for user jsmith(uid=1003) by (uid=0)
+Nov 17 09:42:43 web01 systemd-logind[612]: New session 661 of user jsmith.
+Nov 17 09:54:43 web01 sshd[17299]: pam_unix(sshd:session): session closed for user jsmith
+Nov 17 09:55:00 web01 sshd[15858]: pam_unix(sshd:session): session closed for user deploy
+Nov 17 10:19:23 web01 sshd[29255]: Accepted publickey for opsadmin from 10.0.0.59 port 47784 ssh2: RSA SHA256:iyxgZqNzZkIjV846aJKPxZ/nqmralQBefhrhRoSoD/E
+Nov 17 10:19:23 web01 sshd[29255]: pam_unix(sshd:session): session opened for user opsadmin(uid=1000) by (uid=0)
+Nov 17 10:19:23 web01 systemd-logind[612]: New session 466 of user opsadmin.
+Nov 17 10:20:23 web01 sudo:   opsadmin : TTY=pts/0 ; PWD=/home/opsadmin ; USER=root ; COMMAND=/usr/bin/apt update
+Nov 17 10:20:23 web01 sudo: pam_unix(sudo:session): session opened for user root(uid=0) by opsadmin(uid=1000)
+Nov 17 10:20:24 web01 sudo: pam_unix(sudo:session): session closed for user root
+Nov 17 10:33:09 web01 sshd[8667]: Accepted publickey for opsadmin from 10.0.0.14 port 46915 ssh2: RSA SHA256:wCCOo5BIxFVUECaFbL9ZgC2rCW3tYiE2YqDymBpGbKc
+Nov 17 10:33:09 web01 sshd[8667]: pam_unix(sshd:session): session opened for user opsadmin(uid=1000) by (uid=0)
+Nov 17 10:33:09 web01 systemd-logind[612]: New session 851 of user opsadmin.
+Nov 17 10:38:23 web01 sshd[29255]: pam_unix(sshd:session): session closed for user opsadmin
+Nov 17 10:41:09 web01 sshd[8667]: pam_unix(sshd:session): session closed for user opsadmin
+Nov 17 11:21:59 web01 sshd[5261]: Accepted publickey for deploy from 10.0.0.40 port 30606 ssh2: RSA SHA256:LcOei0ufulDCBtOlO8Oq6T9xmY7bT3WoODEKQI+oSBF
+Nov 17 11:21:59 web01 sshd[5261]: pam_unix(sshd:session): session opened for user deploy(uid=1001) by (uid=0)
+Nov 17 11:21:59 web01 systemd-logind[612]: New session 252 of user deploy.
+Nov 17 11:47:31 web01 sshd[14257]: Accepted publickey for deploy from 10.0.0.40 port 46410 ssh2: RSA SHA256:QW9z6DtsZesMPtxfYX+UmkRAerEby7BoCjzkecs1QHP
+Nov 17 11:47:31 web01 sshd[14257]: pam_unix(sshd:session): session opened for user deploy(uid=1001) by (uid=0)
+Nov 17 11:47:31 web01 systemd-logind[612]: New session 5 of user deploy.
+Nov 17 11:55:59 web01 sshd[5261]: pam_unix(sshd:session): session closed for user deploy
+Nov 17 12:27:31 web01 sshd[14257]: pam_unix(sshd:session): session closed for user deploy
+Nov 17 12:31:38 web01 sshd[9342]: Accepted publickey for opsadmin from 10.0.0.35 port 30498 ssh2: RSA SHA256:OplKCHbeB9Mb22aRERIYs2F8oklPN4xJ0U7gANdQAcI
+Nov 17 12:31:38 web01 sshd[9342]: pam_unix(sshd:session): session opened for user opsadmin(uid=1000) by (uid=0)
+Nov 17 12:31:38 web01 systemd-logind[612]: New session 367 of user opsadmin.
+Nov 17 12:32:38 web01 sudo:   opsadmin : TTY=pts/0 ; PWD=/home/opsadmin ; USER=root ; COMMAND=/usr/bin/apt update
+Nov 17 12:32:38 web01 sudo: pam_unix(sudo:session): session opened for user root(uid=0) by opsadmin(uid=1000)
+Nov 17 12:32:47 web01 sudo: pam_unix(sudo:session): session closed for user root
+Nov 17 12:43:38 web01 sshd[9342]: pam_unix(sshd:session): session closed for user opsadmin

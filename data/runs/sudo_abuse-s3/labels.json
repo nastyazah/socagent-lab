@@ -69,7 +69,7 @@
     ],
     "domains": [],
     "commands": [
-      "sudo cat /etc/shadow"
+      "/usr/bin/cat /etc/shadow"
     ]
   },
   "log_lines": {

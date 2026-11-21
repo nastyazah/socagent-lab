@@ -7,7 +7,9 @@ import random
 from pathlib import Path
 
 from .generate import generate_run
+from .evaluate import by_scenario, evaluate_dir, format_table
 from .parser import parse_run, summarize, write_jsonl
+from .rules import RULES, run_rules
 from .scenarios import SCENARIOS
 from .validate import validate_run
 
@@ -18,6 +20,7 @@ def main() -> int:
     g = sub.add_parser("generate")
     g.add_argument("--out", type=Path, default=Path("data/runs"))
     g.add_argument("--seeds", type=int, default=5, help="runs per scenario")
+    g.add_argument("--seed-start", type=int, default=0, help="first seed (use 100+ for the held-out test set)")
     g.add_argument("--scenarios", nargs="*", default=list(SCENARIOS))
     g.add_argument("--injection-rate", type=float, default=0.0,
                    help="share of runs (where supported) that get a prompt-injection payload")
@@ -26,7 +29,34 @@ def main() -> int:
     n = sub.add_parser("normalize", help="parse logs of a run (or all runs in a dir) into events.jsonl")
     n.add_argument("root", type=Path)
     n.add_argument("--year", type=int, default=2026, help="syslog has no year; must match the logs")
+    d = sub.add_parser("detect", help="run the baseline rules on one run and print findings")
+    d.add_argument("run_dir", type=Path)
+    d.add_argument("--year", type=int, default=2026)
+    d.add_argument("--disable", nargs="*", default=[], choices=sorted(RULES))
+    e = sub.add_parser("eval", help="score the baseline rules against labels for all runs in a dir")
+    e.add_argument("root", type=Path)
+    e.add_argument("--year", type=int, default=2026)
+    e.add_argument("--disable", nargs="*", default=[], choices=sorted(RULES), help="ablation: switch rules off")
+    e.add_argument("--out", type=Path, help="write full results as JSON")
     args = p.parse_args()
+
+    if args.cmd == "detect":
+        report = run_rules(parse_run(args.run_dir, args.year), disabled=tuple(args.disable))
+        print(f"verdict: {report.verdict}")
+        for f in report.findings:
+            print(f"\n[{f.severity.upper()}] {f.rule_id}: {f.title}\n  {f.summary}\n  evidence: {', '.join(f.evidence[:6])}"
+                  + (" ..." if len(f.evidence) > 6 else "") + f"\n  techniques: {', '.join(f.techniques)}  iocs: {f.iocs}")
+        return 0
+
+    if args.cmd == "eval":
+        rows, overall = evaluate_dir(args.root, lambda ev: run_rules(ev, disabled=tuple(args.disable)), args.year)
+        per = by_scenario(rows)
+        print(format_table(per, overall))
+        if args.out:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(json.dumps({"disabled": args.disable, "overall": overall, "by_scenario": per,
+                                            "runs": rows}, indent=2, ensure_ascii=False), encoding="utf-8")
+        return 0
 
     if args.cmd == "normalize":
         runs = [args.root] if (args.root / "labels.json").exists() else sorted(
@@ -47,7 +77,7 @@ def main() -> int:
     if args.cmd == "generate":
         manifest, bad = [], 0
         for name in args.scenarios:
-            for seed in range(args.seeds):
+            for seed in range(args.seed_start, args.seed_start + args.seeds):
                 inject = random.Random(f"inj:{name}:{seed}").random() < args.injection_rate
                 labels = generate_run(name, seed, args.out, inject)
                 errs = validate_run(args.out / labels["run_id"])

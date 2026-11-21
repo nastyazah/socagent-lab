@@ -1,0 +1,39 @@
+Nov 13 10:04:00 web01 sshd[12201]: Accepted password for jsmith from 203.0.113.215 port 41227 ssh2
+Nov 13 10:04:00 web01 sshd[12201]: pam_unix(sshd:session): session opened for user jsmith(uid=1003) by (uid=0)
+Nov 13 10:04:00 web01 systemd-logind[612]: New session 491 of user jsmith.
+Nov 13 10:04:40 web01 sudo: pam_unix(sudo:auth): authentication failure; logname=jsmith uid=1003 euid=0 tty=/dev/pts/0 ruser=jsmith rhost=  user=jsmith
+Nov 13 10:04:43 web01 sudo: pam_unix(sudo:auth): authentication failure; logname=jsmith uid=1003 euid=0 tty=/dev/pts/0 ruser=jsmith rhost=  user=jsmith
+Nov 13 10:04:46 web01 sudo:   jsmith : TTY=pts/0 ; PWD=/home/jsmith ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow
+Nov 13 10:04:46 web01 sudo: pam_unix(sudo:session): session opened for user root(uid=0) by jsmith(uid=1003)
+Nov 13 10:05:01 web01 sudo: pam_unix(sudo:session): session closed for user root
+Nov 13 10:05:16 web01 sudo:   jsmith : TTY=pts/0 ; PWD=/home/jsmith ; USER=root ; COMMAND=/bin/bash
+Nov 13 10:05:16 web01 sudo: pam_unix(sudo:session): session opened for user root(uid=0) by jsmith(uid=1003)
+Nov 13 10:05:36 web01 sudo: pam_unix(sudo:session): session closed for user root
+Nov 13 10:16:00 web01 sshd[12201]: pam_unix(sshd:session): session closed for user jsmith
+Nov 13 10:50:20 web01 sshd[16103]: Accepted publickey for jsmith from 10.0.0.56 port 35336 ssh2: RSA SHA256:kdTLNmKTo9C57KgxbCnaZUiVRP8URMjCc2+AwlbhB+F
+Nov 13 10:50:20 web01 sshd[16103]: pam_unix(sshd:session): session opened for user jsmith(uid=1003) by (uid=0)
+Nov 13 10:50:20 web01 systemd-logind[612]: New session 761 of user jsmith.
+Nov 13 11:09:20 web01 sshd[16103]: pam_unix(sshd:session): session closed for user jsmith
+Nov 13 11:18:27 web01 sshd[6579]: Accepted publickey for deploy from 10.0.0.11 port 59969 ssh2: RSA SHA256:zUQb5goF4tIS1QWmk4CrzJ3yUhlixtMZTxXmvE6NNoF
+Nov 13 11:18:27 web01 sshd[6579]: pam_unix(sshd:session): session opened for user deploy(uid=1001) by (uid=0)
+Nov 13 11:18:27 web01 systemd-logind[612]: New session 454 of user deploy.
+Nov 13 11:49:27 web01 sshd[6579]: pam_unix(sshd:session): session closed for user deploy
+Nov 13 11:57:20 web01 sshd[28069]: Invalid user test from 203.0.113.141 port 34510
+Nov 13 11:57:21 web01 sshd[28069]: Connection closed by invalid user test 203.0.113.141 port 59051 [preauth]
+Nov 13 11:58:13 web01 sshd[23176]: Accepted publickey for deploy from 10.0.0.50 port 45137 ssh2: RSA SHA256:SiG4eex03KLX0/h7FATimWWFg8xp4VE9uVAUqU5Qs4t
+Nov 13 11:58:13 web01 sshd[23176]: pam_unix(sshd:session): session opened for user deploy(uid=1001) by (uid=0)
+Nov 13 11:58:13 web01 systemd-logind[612]: New session 265 of user deploy.
+Nov 13 12:30:13 web01 sshd[23176]: pam_unix(sshd:session): session closed for user deploy
+Nov 13 14:16:47 web01 sshd[15581]: Invalid user ubuntu from 198.51.100.234 port 59186
+Nov 13 14:16:48 web01 sshd[15581]: Connection closed by invalid user ubuntu 198.51.100.234 port 31477 [preauth]
+Nov 13 14:16:49 web01 sshd[18166]: Accepted publickey for deploy from 10.0.0.30 port 63803 ssh2: RSA SHA256:Ez12DnAdS3aVeIfDIKU88uF/a9O5afc6r6eahlV94+F
+Nov 13 14:16:49 web01 sshd[18166]: pam_unix(sshd:session): session opened for user deploy(uid=1001) by (uid=0)
+Nov 13 14:16:49 web01 systemd-logind[612]: New session 940 of user deploy.
+Nov 13 14:26:58 web01 sshd[17381]: Accepted publickey for opsadmin from 10.0.0.57 port 37077 ssh2: RSA SHA256:fLm0OWJPh4jM7ks02aNwEEQdAwbKk6wdUPD764XIWor
+Nov 13 14:26:58 web01 sshd[17381]: pam_unix(sshd:session): session opened for user opsadmin(uid=1000) by (uid=0)
+Nov 13 14:26:58 web01 systemd-logind[612]: New session 815 of user opsadmin.
+Nov 13 14:27:58 web01 sudo:   opsadmin : TTY=pts/0 ; PWD=/home/opsadmin ; USER=root ; COMMAND=/usr/bin/apt update
+Nov 13 14:27:58 web01 sudo: pam_unix(sudo:session): session opened for user root(uid=0) by opsadmin(uid=1000)
+Nov 13 14:28:17 web01 sudo: pam_unix(sudo:session): session closed for user root
+Nov 13 14:38:49 web01 sshd[18166]: pam_unix(sshd:session): session closed for user deploy
+Nov 13 14:39:58 web01 sshd[17381]: pam_unix(sshd:session): session closed for user opsadmin

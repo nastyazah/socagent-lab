@@ -97,7 +97,7 @@ def sudo_abuse(run: Run, t0: datetime) -> None:
     run.sudo(t + _sec(rng, 20, 60), "jsmith", "/bin/bash", "evidence", 3)
     run.add_ioc("ips", ip)
     run.add_ioc("users", "jsmith")
-    run.add_ioc("commands", "sudo cat /etc/shadow")
+    run.add_ioc("commands", "/usr/bin/cat /etc/shadow")
     run.compromised_account = "jsmith"
 
 
