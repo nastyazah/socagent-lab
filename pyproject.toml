@@ -1,0 +1,13 @@
+[project]
+name = "socagent-lab"
+version = "0.1.0"
+description = "Synthetic Linux log lab with line-level ground truth for evaluating SOC investigation agents"
+requires-python = ">=3.10"
+dependencies = []  # stdlib only at this stage
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

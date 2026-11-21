@@ -1,0 +1,5 @@
+Metadata-Version: 2.4
+Name: socagent-lab
+Version: 0.1.0
+Summary: Synthetic Linux log lab with line-level ground truth for evaluating SOC investigation agents
+Requires-Python: >=3.10

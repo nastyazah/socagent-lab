@@ -1,0 +1,14 @@
+README.md
+pyproject.toml
+src/socagent_lab/__init__.py
+src/socagent_lab/cli.py
+src/socagent_lab/generate.py
+src/socagent_lab/model.py
+src/socagent_lab/noise.py
+src/socagent_lab/scenarios.py
+src/socagent_lab/validate.py
+src/socagent_lab.egg-info/PKG-INFO
+src/socagent_lab.egg-info/SOURCES.txt
+src/socagent_lab.egg-info/dependency_links.txt
+src/socagent_lab.egg-info/top_level.txt
+tests/test_lab.py
