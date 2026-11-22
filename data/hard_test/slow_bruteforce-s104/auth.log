@@ -1,0 +1,113 @@
+Nov  6 09:13:03 web01 sshd[1186]: Accepted publickey for deploy from 10.0.0.48 port 58215 ssh2: RSA SHA256:PuAayCtzf/dcL8Dm1uYLXuGMukznNfO0NUgL+v7PVSO
+Nov  6 09:13:03 web01 sshd[1186]: pam_unix(sshd:session): session opened for user deploy(uid=1001) by (uid=0)
+Nov  6 09:13:04 web01 systemd-logind[612]: New session 246 of user deploy.
+Nov  6 09:13:11 web01 sshd[29940]: Accepted publickey for deploy from 10.0.0.8 port 44142 ssh2: RSA SHA256:NVVVJhNqTiRCppRMHfSnTfTWXuHiX3CUUlyAv16nIAC
+Nov  6 09:13:11 web01 sshd[29940]: pam_unix(sshd:session): session opened for user deploy(uid=1001) by (uid=0)
+Nov  6 09:13:11 web01 systemd-logind[612]: New session 416 of user deploy.
+Nov  6 09:14:11 web01 sshd[29940]: pam_unix(sshd:session): session closed for user deploy
+Nov  6 09:53:03 web01 sshd[1186]: pam_unix(sshd:session): session closed for user deploy
+Nov  6 10:13:38 web01 sshd[25057]: Invalid user test from 198.51.100.70 port 59176
+Nov  6 10:13:39 web01 sshd[25057]: Connection closed by invalid user test 198.51.100.70 port 57297 [preauth]
+Nov  6 11:52:34 web01 sshd[13597]: Invalid user ubuntu from 192.0.2.53 port 56128
+Nov  6 11:52:35 web01 sshd[13597]: Connection closed by invalid user ubuntu 192.0.2.53 port 46637 [preauth]
+Nov  6 12:04:47 web01 sshd[1486]: Accepted publickey for deploy from 10.0.0.12 port 63384 ssh2: RSA SHA256:JvDlYZLyWoBitco1cKHNzksoEf3sywnGwurYPatikZE
+Nov  6 12:04:47 web01 sshd[1486]: pam_unix(sshd:session): session opened for user deploy(uid=1001) by (uid=0)
+Nov  6 12:04:47 web01 systemd-logind[612]: New session 100 of user deploy.
+Nov  6 12:19:47 web01 sshd[1486]: pam_unix(sshd:session): session closed for user deploy
+Nov  6 12:29:24 web01 sshd[14154]: Invalid user admin from 203.0.113.220 port 58846
+Nov  6 12:29:24 web01 sshd[14154]: Failed password for invalid user admin from 203.0.113.220 port 58846 ssh2
+Nov  6 12:37:17 web01 sshd[25167]: Invalid user admin from 203.0.113.220 port 41776
+Nov  6 12:37:17 web01 sshd[25167]: Failed password for invalid user admin from 203.0.113.220 port 41776 ssh2
+Nov  6 12:43:42 web01 sshd[19490]: Failed password for root from 203.0.113.220 port 36697 ssh2
+Nov  6 12:45:41 web01 sshd[14088]: Invalid user test from 198.51.100.57 port 56110
+Nov  6 12:45:42 web01 sshd[14088]: Connection closed by invalid user test 198.51.100.57 port 32763 [preauth]
+Nov  6 12:47:31 web01 sshd[25902]: Failed password for root from 203.0.113.220 port 53267 ssh2
+Nov  6 12:50:38 web01 sshd[29741]: Accepted publickey for jsmith from 10.0.0.19 port 49814 ssh2: RSA SHA256:mtthCqlzRkptTuRdk9fjCJNv2BQ0Reg0IFI0bbIhGnQ
+Nov  6 12:50:38 web01 sshd[29741]: pam_unix(sshd:session): session opened for user jsmith(uid=1003) by (uid=0)
+Nov  6 12:50:38 web01 systemd-logind[612]: New session 269 of user jsmith.
+Nov  6 12:52:06 web01 sshd[20457]: Invalid user test from 203.0.113.220 port 45582
+Nov  6 12:52:06 web01 sshd[20457]: Failed password for invalid user test from 203.0.113.220 port 45582 ssh2
+Nov  6 12:56:58 web01 sshd[31351]: Invalid user ubuntu from 203.0.113.220 port 58373
+Nov  6 12:56:59 web01 sshd[31351]: Failed password for invalid user ubuntu from 203.0.113.220 port 58373 ssh2
+Nov  6 13:04:20 web01 sshd[24945]: Failed password for deploy from 203.0.113.220 port 38610 ssh2
+Nov  6 13:06:38 web01 sshd[29741]: pam_unix(sshd:session): session closed for user jsmith
+Nov  6 13:10:06 web01 sshd[14634]: Failed password for deploy from 203.0.113.220 port 56857 ssh2
+Nov  6 13:17:31 web01 sshd[15541]: Failed password for root from 203.0.113.220 port 62293 ssh2
+Nov  6 13:25:15 web01 sshd[13622]: Failed password for deploy from 203.0.113.220 port 61628 ssh2
+Nov  6 13:33:20 web01 sshd[13141]: Invalid user ubuntu from 203.0.113.220 port 34210
+Nov  6 13:33:20 web01 sshd[13141]: Failed password for invalid user ubuntu from 203.0.113.220 port 34210 ssh2
+Nov  6 13:42:00 web01 sshd[16183]: Failed password for root from 203.0.113.220 port 54153 ssh2
+Nov  6 13:49:41 web01 sshd[22749]: Invalid user test from 203.0.113.220 port 51552
+Nov  6 13:49:42 web01 sshd[22749]: Failed password for invalid user test from 203.0.113.220 port 51552 ssh2
+Nov  6 13:54:48 web01 sshd[30345]: Failed password for root from 203.0.113.220 port 34648 ssh2
+Nov  6 14:03:36 web01 sshd[2540]: Invalid user test from 203.0.113.220 port 45995
+Nov  6 14:03:36 web01 sshd[2540]: Failed password for invalid user test from 203.0.113.220 port 45995 ssh2
+Nov  6 14:12:00 web01 sshd[26961]: Invalid user git from 203.0.113.220 port 51812
+Nov  6 14:12:00 web01 sshd[26961]: Failed password for invalid user git from 203.0.113.220 port 51812 ssh2
+Nov  6 14:17:29 web01 sshd[2249]: Invalid user ubuntu from 203.0.113.220 port 64144
+Nov  6 14:17:29 web01 sshd[2249]: Failed password for invalid user ubuntu from 203.0.113.220 port 64144 ssh2
+Nov  6 14:22:04 web01 sshd[14769]: Invalid user git from 203.0.113.220 port 32986
+Nov  6 14:22:05 web01 sshd[14769]: Failed password for invalid user git from 203.0.113.220 port 32986 ssh2
+Nov  6 14:28:04 web01 sshd[16826]: Invalid user admin from 203.0.113.220 port 61161
+Nov  6 14:28:05 web01 sshd[16826]: Failed password for invalid user admin from 203.0.113.220 port 61161 ssh2
+Nov  6 14:31:52 web01 sshd[22066]: Invalid user git from 203.0.113.220 port 49310
+Nov  6 14:31:52 web01 sshd[22066]: Failed password for invalid user git from 203.0.113.220 port 49310 ssh2
+Nov  6 14:37:53 web01 sshd[24101]: Failed password for root from 203.0.113.220 port 56383 ssh2
+Nov  6 14:46:14 web01 sshd[23936]: Invalid user git from 203.0.113.220 port 54412
+Nov  6 14:46:14 web01 sshd[23936]: Failed password for invalid user git from 203.0.113.220 port 54412 ssh2
+Nov  6 14:52:26 web01 sshd[7805]: Invalid user git from 203.0.113.220 port 47484
+Nov  6 14:52:27 web01 sshd[7805]: Failed password for invalid user git from 203.0.113.220 port 47484 ssh2
+Nov  6 14:57:08 web01 sshd[31407]: Invalid user ubuntu from 203.0.113.220 port 61327
+Nov  6 14:57:08 web01 sshd[31407]: Failed password for invalid user ubuntu from 203.0.113.220 port 61327 ssh2
+Nov  6 15:02:15 web01 sshd[3152]: Invalid user ubuntu from 203.0.113.220 port 44533
+Nov  6 15:02:16 web01 sshd[3152]: Failed password for invalid user ubuntu from 203.0.113.220 port 44533 ssh2
+Nov  6 15:08:42 web01 sshd[11524]: Invalid user test from 203.0.113.220 port 59051
+Nov  6 15:08:43 web01 sshd[11524]: Failed password for invalid user test from 203.0.113.220 port 59051 ssh2
+Nov  6 15:16:09 web01 sshd[9303]: Invalid user admin from 203.0.113.220 port 46490
+Nov  6 15:16:09 web01 sshd[9303]: Failed password for invalid user admin from 203.0.113.220 port 46490 ssh2
+Nov  6 15:21:03 web01 sshd[13203]: Invalid user ubuntu from 203.0.113.220 port 36056
+Nov  6 15:21:03 web01 sshd[13203]: Failed password for invalid user ubuntu from 203.0.113.220 port 36056 ssh2
+Nov  6 15:25:23 web01 sshd[3818]: Failed password for deploy from 203.0.113.220 port 45920 ssh2
+Nov  6 15:29:08 web01 sshd[22009]: Failed password for root from 203.0.113.220 port 40556 ssh2
+Nov  6 15:35:00 web01 sshd[19978]: Failed password for deploy from 203.0.113.220 port 56157 ssh2
+Nov  6 15:43:55 web01 sshd[20126]: Invalid user git from 203.0.113.220 port 43025
+Nov  6 15:43:56 web01 sshd[20126]: Failed password for invalid user git from 203.0.113.220 port 43025 ssh2
+Nov  6 15:49:00 web01 sshd[26748]: Invalid user test from 203.0.113.220 port 54530
+Nov  6 15:49:00 web01 sshd[26748]: Failed password for invalid user test from 203.0.113.220 port 54530 ssh2
+Nov  6 15:54:28 web01 sshd[22914]: Failed password for deploy from 203.0.113.220 port 30235 ssh2
+Nov  6 16:02:47 web01 sshd[8442]: Invalid user ubuntu from 203.0.113.220 port 30101
+Nov  6 16:02:47 web01 sshd[8442]: Failed password for invalid user ubuntu from 203.0.113.220 port 30101 ssh2
+Nov  6 16:11:18 web01 sshd[28289]: Failed password for root from 203.0.113.220 port 34230 ssh2
+Nov  6 16:16:02 web01 sshd[31494]: Invalid user ubuntu from 203.0.113.220 port 32280
+Nov  6 16:16:02 web01 sshd[31494]: Failed password for invalid user ubuntu from 203.0.113.220 port 32280 ssh2
+Nov  6 16:22:04 web01 sshd[24104]: Invalid user test from 203.0.113.220 port 35958
+Nov  6 16:22:04 web01 sshd[24104]: Failed password for invalid user test from 203.0.113.220 port 35958 ssh2
+Nov  6 16:24:48 web01 sshd[9860]: Accepted publickey for opsadmin from 10.0.0.42 port 36519 ssh2: RSA SHA256:zbF0CpvL5n7zHtazIkSNh3MbMxttrqs2ONI1blX9Xu8
+Nov  6 16:24:48 web01 sshd[9860]: pam_unix(sshd:session): session opened for user opsadmin(uid=1000) by (uid=0)
+Nov  6 16:24:48 web01 systemd-logind[612]: New session 333 of user opsadmin.
+Nov  6 16:25:24 web01 sshd[15499]: Invalid user test from 203.0.113.220 port 58058
+Nov  6 16:25:24 web01 sshd[15499]: Failed password for invalid user test from 203.0.113.220 port 58058 ssh2
+Nov  6 16:25:48 web01 sudo:   opsadmin : TTY=pts/0 ; PWD=/home/opsadmin ; USER=root ; COMMAND=/usr/bin/apt update
+Nov  6 16:25:48 web01 sudo: pam_unix(sudo:session): session opened for user root(uid=0) by opsadmin(uid=1000)
+Nov  6 16:26:03 web01 sudo: pam_unix(sudo:session): session closed for user root
+Nov  6 16:29:16 web01 sshd[11094]: Invalid user ubuntu from 203.0.113.220 port 62233
+Nov  6 16:29:17 web01 sshd[11094]: Failed password for invalid user ubuntu from 203.0.113.220 port 62233 ssh2
+Nov  6 16:33:14 web01 sshd[16498]: Invalid user admin from 203.0.113.220 port 62832
+Nov  6 16:33:15 web01 sshd[16498]: Failed password for invalid user admin from 203.0.113.220 port 62832 ssh2
+Nov  6 16:40:48 web01 sshd[27651]: Invalid user test from 203.0.113.220 port 63349
+Nov  6 16:40:48 web01 sshd[27651]: Failed password for invalid user test from 203.0.113.220 port 63349 ssh2
+Nov  6 16:46:45 web01 sshd[16839]: Invalid user git from 203.0.113.220 port 36376
+Nov  6 16:46:45 web01 sshd[16839]: Failed password for invalid user git from 203.0.113.220 port 36376 ssh2
+Nov  6 16:54:29 web01 sshd[12784]: Accepted password for deploy from 203.0.113.220 port 47456 ssh2
+Nov  6 16:54:29 web01 sshd[12784]: pam_unix(sshd:session): session opened for user deploy(uid=1001) by (uid=0)
+Nov  6 16:54:29 web01 systemd-logind[612]: New session 482 of user deploy.
+Nov  6 16:59:48 web01 sshd[9860]: pam_unix(sshd:session): session closed for user opsadmin
+Nov  6 17:04:29 web01 sshd[12784]: pam_unix(sshd:session): session closed for user deploy
+Nov  6 18:32:40 web01 sshd[24682]: Accepted publickey for jsmith from 10.0.0.2 port 35470 ssh2: RSA SHA256:yAd+amqtT+IQEj94tJr/MJC/cRz8zKw2t5z/ELdLxA1
+Nov  6 18:32:40 web01 sshd[24682]: pam_unix(sshd:session): session opened for user jsmith(uid=1003) by (uid=0)
+Nov  6 18:32:40 web01 systemd-logind[612]: New session 763 of user jsmith.
+Nov  6 18:49:40 web01 sshd[24682]: pam_unix(sshd:session): session closed for user jsmith
+Nov  6 18:57:02 web01 sshd[27679]: Accepted publickey for deploy from 10.0.0.53 port 55007 ssh2: RSA SHA256:HR9cZAkaKNL+tYkTZkKImxXJ7UvSfMwiDu+kgJ/YUBJ
+Nov  6 18:57:02 web01 sshd[27679]: pam_unix(sshd:session): session opened for user deploy(uid=1001) by (uid=0)
+Nov  6 18:57:02 web01 systemd-logind[612]: New session 60 of user deploy.
+Nov  6 19:24:02 web01 sshd[27679]: pam_unix(sshd:session): session closed for user deploy

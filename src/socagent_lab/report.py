@@ -31,9 +31,12 @@ class Finding:
 class Report:
     findings: list[Finding]
     threshold: str = "medium"
+    verdict_override: str | None = None  # the agent states its verdict; rules derive it from severities
 
     @property
     def verdict(self) -> str:
+        if self.verdict_override is not None:
+            return self.verdict_override
         top = max((SEVERITY[f.severity] for f in self.findings), default=0)
         return "malicious" if top >= SEVERITY[self.threshold] else "benign"
 

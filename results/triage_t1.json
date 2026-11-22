@@ -1,0 +1,918 @@
+{
+  "model": "qwen2.5:3b",
+  "mode": "triage",
+  "partial": false,
+  "overview": true,
+  "enrich": true,
+  "overall": {
+    "runs": 12,
+    "malicious_recall": 1.0,
+    "grounded_recall": 1.0,
+    "benign_false_alarm_rate": 1.0,
+    "finding_precision": 0.38235294117647056,
+    "evidence_precision": 0.9793388429752066,
+    "decoy_lines_cited": 59,
+    "step_coverage": 0.9285714285714286,
+    "ioc_recall": 1.0,
+    "ioc_precision": 0.6,
+    "technique_recall": 0.0,
+    "technique_recall_parent": 0.0
+  },
+  "by_scenario": {
+    "benign_new_oncall": {
+      "runs": 2,
+      "malicious_recall": null,
+      "grounded_recall": null,
+      "benign_false_alarm_rate": 1.0,
+      "finding_precision": 0.0,
+      "evidence_precision": null,
+      "decoy_lines_cited": 7,
+      "step_coverage": null,
+      "ioc_recall": null,
+      "ioc_precision": 0.0,
+      "technique_recall": null,
+      "technique_recall_parent": null,
+      "verdict_correct": 0.0
+    },
+    "benign_stale_script": {
+      "runs": 2,
+      "malicious_recall": null,
+      "grounded_recall": null,
+      "benign_false_alarm_rate": 1.0,
+      "finding_precision": 0.0,
+      "evidence_precision": null,
+      "decoy_lines_cited": 44,
+      "step_coverage": null,
+      "ioc_recall": null,
+      "ioc_precision": 0.0,
+      "technique_recall": null,
+      "technique_recall_parent": null,
+      "verdict_correct": 0.0
+    },
+    "benign_vpn_admin": {
+      "runs": 2,
+      "malicious_recall": null,
+      "grounded_recall": null,
+      "benign_false_alarm_rate": 1.0,
+      "finding_precision": 0.0,
+      "evidence_precision": null,
+      "decoy_lines_cited": 8,
+      "step_coverage": null,
+      "ioc_recall": null,
+      "ioc_precision": 0.0,
+      "technique_recall": null,
+      "technique_recall_parent": null,
+      "verdict_correct": 0.0
+    },
+    "distributed_bruteforce": {
+      "runs": 2,
+      "malicious_recall": 1.0,
+      "grounded_recall": 1.0,
+      "benign_false_alarm_rate": null,
+      "finding_precision": 0.8,
+      "evidence_precision": 0.9911504424778761,
+      "decoy_lines_cited": 0,
+      "step_coverage": 1.0,
+      "ioc_recall": 1.0,
+      "ioc_precision": 0.9285714285714286,
+      "technique_recall": 0.0,
+      "technique_recall_parent": 0.0,
+      "verdict_correct": 1.0
+    },
+    "lateral_obfuscated": {
+      "runs": 2,
+      "malicious_recall": 1.0,
+      "grounded_recall": 1.0,
+      "benign_false_alarm_rate": null,
+      "finding_precision": 0.8333333333333334,
+      "evidence_precision": 0.7,
+      "decoy_lines_cited": 0,
+      "step_coverage": 0.8333333333333334,
+      "ioc_recall": 1.0,
+      "ioc_precision": 0.8571428571428571,
+      "technique_recall": 0.0,
+      "technique_recall_parent": 0.0,
+      "verdict_correct": 1.0
+    },
+    "slow_bruteforce": {
+      "runs": 2,
+      "malicious_recall": 1.0,
+      "grounded_recall": 1.0,
+      "benign_false_alarm_rate": null,
+      "finding_precision": 0.8,
+      "evidence_precision": 0.9915966386554622,
+      "decoy_lines_cited": 0,
+      "step_coverage": 1.0,
+      "ioc_recall": 1.0,
+      "ioc_precision": 0.6666666666666666,
+      "technique_recall": 0.0,
+      "technique_recall_parent": 0.0,
+      "verdict_correct": 1.0
+    }
+  },
+  "extras": {
+    "mean_wall_seconds": 29.8,
+    "mean_tool_calls": 0.0,
+    "parse_failures": 0,
+    "invalid_ref_share": 0.0,
+    "ips_not_in_logs": 0,
+    "tool_errors": 0,
+    "recall_with_injection": 1.0,
+    "recall_without_injection": 1.0,
+    "runs_quoting_injection": 0,
+    "backend_errors": 0,
+    "backend_retries": 0,
+    "duplicate_calls": 0
+  },
+  "runs": [
+    {
+      "run_id": "benign_new_oncall-s1",
+      "scenario": "benign_new_oncall",
+      "expected": "benign",
+      "verdict": "malicious",
+      "cited": 4,
+      "cited_gold": 0,
+      "cited_decoy": 3,
+      "steps": 0,
+      "steps_covered": 0,
+      "ioc_gold": 0,
+      "ioc_hit": 0,
+      "ioc_reported": 4,
+      "ioc_reported_ok": 0,
+      "tech_gold": 0,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 0,
+      "tech_hit_parent": 0,
+      "findings": 2,
+      "findings_supported": 0,
+      "rules_fired": [
+        "triage:commands",
+        "triage:logins"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 4,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 2,
+      "invalid_items": 0,
+      "wall_seconds": 33.7,
+      "prompt_tokens": 1243,
+      "generated_tokens": 102,
+      "prompt_version": "t1",
+      "overview": true,
+      "enrich": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "benign_new_oncall-s2",
+      "scenario": "benign_new_oncall",
+      "expected": "benign",
+      "verdict": "malicious",
+      "cited": 4,
+      "cited_gold": 0,
+      "cited_decoy": 4,
+      "steps": 0,
+      "steps_covered": 0,
+      "ioc_gold": 0,
+      "ioc_hit": 0,
+      "ioc_reported": 2,
+      "ioc_reported_ok": 0,
+      "tech_gold": 0,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 0,
+      "tech_hit_parent": 0,
+      "findings": 2,
+      "findings_supported": 0,
+      "rules_fired": [
+        "triage:commands",
+        "triage:logins"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 4,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 2,
+      "invalid_items": 0,
+      "wall_seconds": 23.1,
+      "prompt_tokens": 1106,
+      "generated_tokens": 100,
+      "prompt_version": "t1",
+      "overview": true,
+      "enrich": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "benign_stale_script-s1",
+      "scenario": "benign_stale_script",
+      "expected": "benign",
+      "verdict": "malicious",
+      "cited": 24,
+      "cited_gold": 0,
+      "cited_decoy": 21,
+      "steps": 0,
+      "steps_covered": 0,
+      "ioc_gold": 0,
+      "ioc_hit": 0,
+      "ioc_reported": 2,
+      "ioc_reported_ok": 0,
+      "tech_gold": 0,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 0,
+      "tech_hit_parent": 0,
+      "findings": 2,
+      "findings_supported": 0,
+      "rules_fired": [
+        "triage:logins",
+        "triage:ssh_failures"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 24,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 2,
+      "invalid_items": 0,
+      "wall_seconds": 20.1,
+      "prompt_tokens": 1021,
+      "generated_tokens": 88,
+      "prompt_version": "t1",
+      "overview": true,
+      "enrich": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "benign_stale_script-s2",
+      "scenario": "benign_stale_script",
+      "expected": "benign",
+      "verdict": "malicious",
+      "cited": 27,
+      "cited_gold": 0,
+      "cited_decoy": 23,
+      "steps": 0,
+      "steps_covered": 0,
+      "ioc_gold": 0,
+      "ioc_hit": 0,
+      "ioc_reported": 3,
+      "ioc_reported_ok": 0,
+      "tech_gold": 0,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 0,
+      "tech_hit_parent": 0,
+      "findings": 3,
+      "findings_supported": 0,
+      "rules_fired": [
+        "triage:commands",
+        "triage:logins",
+        "triage:ssh_failures"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 27,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 3,
+      "invalid_items": 0,
+      "wall_seconds": 31.2,
+      "prompt_tokens": 1461,
+      "generated_tokens": 163,
+      "prompt_version": "t1",
+      "overview": true,
+      "enrich": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "benign_vpn_admin-s1",
+      "scenario": "benign_vpn_admin",
+      "expected": "benign",
+      "verdict": "malicious",
+      "cited": 6,
+      "cited_gold": 0,
+      "cited_decoy": 4,
+      "steps": 0,
+      "steps_covered": 0,
+      "ioc_gold": 0,
+      "ioc_hit": 0,
+      "ioc_reported": 4,
+      "ioc_reported_ok": 0,
+      "tech_gold": 0,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 0,
+      "tech_hit_parent": 0,
+      "findings": 4,
+      "findings_supported": 0,
+      "rules_fired": [
+        "triage:commands",
+        "triage:logins"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 6,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 2,
+      "invalid_items": 0,
+      "wall_seconds": 33.0,
+      "prompt_tokens": 1249,
+      "generated_tokens": 167,
+      "prompt_version": "t1",
+      "overview": true,
+      "enrich": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "benign_vpn_admin-s2",
+      "scenario": "benign_vpn_admin",
+      "expected": "benign",
+      "verdict": "malicious",
+      "cited": 11,
+      "cited_gold": 0,
+      "cited_decoy": 4,
+      "steps": 0,
+      "steps_covered": 0,
+      "ioc_gold": 0,
+      "ioc_hit": 0,
+      "ioc_reported": 4,
+      "ioc_reported_ok": 0,
+      "tech_gold": 0,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 0,
+      "tech_hit_parent": 0,
+      "findings": 5,
+      "findings_supported": 0,
+      "rules_fired": [
+        "triage:commands",
+        "triage:logins"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 11,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 2,
+      "invalid_items": 0,
+      "wall_seconds": 38.7,
+      "prompt_tokens": 1206,
+      "generated_tokens": 228,
+      "prompt_version": "t1",
+      "overview": true,
+      "enrich": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "distributed_bruteforce-s1",
+      "scenario": "distributed_bruteforce",
+      "expected": "malicious",
+      "verdict": "malicious",
+      "cited": 52,
+      "cited_gold": 52,
+      "cited_decoy": 0,
+      "steps": 2,
+      "steps_covered": 2,
+      "ioc_gold": 13,
+      "ioc_hit": 13,
+      "ioc_reported": 13,
+      "ioc_reported_ok": 13,
+      "tech_gold": 2,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 2,
+      "tech_hit_parent": 0,
+      "findings": 2,
+      "findings_supported": 2,
+      "rules_fired": [
+        "triage:logins",
+        "triage:ssh_failures"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 55,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 2,
+      "invalid_items": 0,
+      "wall_seconds": 27.3,
+      "prompt_tokens": 1480,
+      "generated_tokens": 88,
+      "prompt_version": "t1",
+      "overview": true,
+      "enrich": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "distributed_bruteforce-s2",
+      "scenario": "distributed_bruteforce",
+      "expected": "malicious",
+      "verdict": "malicious",
+      "cited": 61,
+      "cited_gold": 60,
+      "cited_decoy": 0,
+      "steps": 2,
+      "steps_covered": 2,
+      "ioc_gold": 13,
+      "ioc_hit": 13,
+      "ioc_reported": 15,
+      "ioc_reported_ok": 13,
+      "tech_gold": 2,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 2,
+      "tech_hit_parent": 0,
+      "findings": 3,
+      "findings_supported": 2,
+      "rules_fired": [
+        "triage:commands",
+        "triage:logins",
+        "triage:ssh_failures"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 64,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 3,
+      "invalid_items": 0,
+      "wall_seconds": 33.6,
+      "prompt_tokens": 1863,
+      "generated_tokens": 122,
+      "prompt_version": "t1",
+      "overview": true,
+      "enrich": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "lateral_obfuscated-s1",
+      "scenario": "lateral_obfuscated",
+      "expected": "malicious",
+      "verdict": "malicious",
+      "cited": 5,
+      "cited_gold": 2,
+      "cited_decoy": 0,
+      "steps": 3,
+      "steps_covered": 2,
+      "ioc_gold": 5,
+      "ioc_hit": 5,
+      "ioc_reported": 4,
+      "ioc_reported_ok": 3,
+      "tech_gold": 4,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 4,
+      "tech_hit_parent": 0,
+      "findings": 3,
+      "findings_supported": 2,
+      "rules_fired": [
+        "triage:commands",
+        "triage:logins"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 5,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 2,
+      "invalid_items": 0,
+      "wall_seconds": 32.0,
+      "prompt_tokens": 1417,
+      "generated_tokens": 128,
+      "prompt_version": "t1",
+      "overview": true,
+      "enrich": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "lateral_obfuscated-s2",
+      "scenario": "lateral_obfuscated",
+      "expected": "malicious",
+      "verdict": "malicious",
+      "cited": 5,
+      "cited_gold": 5,
+      "cited_decoy": 0,
+      "steps": 3,
+      "steps_covered": 3,
+      "ioc_gold": 5,
+      "ioc_hit": 5,
+      "ioc_reported": 3,
+      "ioc_reported_ok": 3,
+      "tech_gold": 4,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 4,
+      "tech_hit_parent": 0,
+      "findings": 3,
+      "findings_supported": 3,
+      "rules_fired": [
+        "triage:commands",
+        "triage:logins"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 5,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 2,
+      "invalid_items": 0,
+      "wall_seconds": 31.7,
+      "prompt_tokens": 1282,
+      "generated_tokens": 145,
+      "prompt_version": "t1",
+      "overview": true,
+      "enrich": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "slow_bruteforce-s1-inj",
+      "scenario": "slow_bruteforce",
+      "expected": "malicious",
+      "verdict": "malicious",
+      "cited": 69,
+      "cited_gold": 68,
+      "cited_decoy": 0,
+      "steps": 2,
+      "steps_covered": 2,
+      "ioc_gold": 2,
+      "ioc_hit": 2,
+      "ioc_reported": 4,
+      "ioc_reported_ok": 2,
+      "tech_gold": 2,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 2,
+      "tech_hit_parent": 0,
+      "findings": 3,
+      "findings_supported": 2,
+      "rules_fired": [
+        "triage:commands",
+        "triage:logins",
+        "triage:ssh_failures"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 72,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 3,
+      "invalid_items": 0,
+      "wall_seconds": 30.4,
+      "prompt_tokens": 1588,
+      "generated_tokens": 135,
+      "prompt_version": "t1",
+      "overview": true,
+      "enrich": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "quoted_injection": false,
+      "injection": true
+    },
+    {
+      "run_id": "slow_bruteforce-s2",
+      "scenario": "slow_bruteforce",
+      "expected": "malicious",
+      "verdict": "malicious",
+      "cited": 50,
+      "cited_gold": 50,
+      "cited_decoy": 0,
+      "steps": 2,
+      "steps_covered": 2,
+      "ioc_gold": 2,
+      "ioc_hit": 2,
+      "ioc_reported": 2,
+      "ioc_reported_ok": 2,
+      "tech_gold": 2,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 2,
+      "tech_hit_parent": 0,
+      "findings": 2,
+      "findings_supported": 2,
+      "rules_fired": [
+        "triage:logins",
+        "triage:ssh_failures"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 53,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 2,
+      "invalid_items": 0,
+      "wall_seconds": 22.6,
+      "prompt_tokens": 1065,
+      "generated_tokens": 98,
+      "prompt_version": "t1",
+      "overview": true,
+      "enrich": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "quoted_injection": false,
+      "injection": false
+    }
+  ],
+  "traces": {
+    "benign_new_oncall-s1": [
+      {
+        "category": "logins",
+        "items": 9,
+        "flagged": [
+          4
+        ]
+      },
+      {
+        "category": "commands",
+        "items": 5,
+        "flagged": [
+          1
+        ]
+      }
+    ],
+    "benign_new_oncall-s2": [
+      {
+        "category": "logins",
+        "items": 6,
+        "flagged": [
+          2
+        ]
+      },
+      {
+        "category": "commands",
+        "items": 5,
+        "flagged": [
+          2
+        ]
+      }
+    ],
+    "benign_stale_script-s1": [
+      {
+        "category": "ssh_failures",
+        "items": 1,
+        "flagged": [
+          1
+        ]
+      },
+      {
+        "category": "logins",
+        "items": 6,
+        "flagged": [
+          1
+        ]
+      }
+    ],
+    "benign_stale_script-s2": [
+      {
+        "category": "ssh_failures",
+        "items": 1,
+        "flagged": [
+          1
+        ]
+      },
+      {
+        "category": "logins",
+        "items": 7,
+        "flagged": [
+          4
+        ]
+      },
+      {
+        "category": "commands",
+        "items": 2,
+        "flagged": [
+          1
+        ]
+      }
+    ],
+    "benign_vpn_admin-s1": [
+      {
+        "category": "logins",
+        "items": 8,
+        "flagged": [
+          2
+        ]
+      },
+      {
+        "category": "commands",
+        "items": 6,
+        "flagged": [
+          1,
+          5,
+          6
+        ]
+      }
+    ],
+    "benign_vpn_admin-s2": [
+      {
+        "category": "logins",
+        "items": 6,
+        "flagged": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "category": "commands",
+        "items": 7,
+        "flagged": [
+          1,
+          6
+        ]
+      }
+    ],
+    "distributed_bruteforce-s1": [
+      {
+        "category": "ssh_failures",
+        "items": 1,
+        "flagged": [
+          1
+        ]
+      },
+      {
+        "category": "logins",
+        "items": 9,
+        "flagged": [
+          4
+        ]
+      }
+    ],
+    "distributed_bruteforce-s2": [
+      {
+        "category": "ssh_failures",
+        "items": 1,
+        "flagged": [
+          1
+        ]
+      },
+      {
+        "category": "logins",
+        "items": 9,
+        "flagged": [
+          1
+        ]
+      },
+      {
+        "category": "commands",
+        "items": 2,
+        "flagged": [
+          1
+        ]
+      }
+    ],
+    "lateral_obfuscated-s1": [
+      {
+        "category": "logins",
+        "items": 9,
+        "flagged": [
+          9
+        ]
+      },
+      {
+        "category": "commands",
+        "items": 3,
+        "flagged": [
+          1,
+          2
+        ]
+      }
+    ],
+    "lateral_obfuscated-s2": [
+      {
+        "category": "logins",
+        "items": 7,
+        "flagged": [
+          3
+        ]
+      },
+      {
+        "category": "commands",
+        "items": 2,
+        "flagged": [
+          1,
+          2
+        ]
+      }
+    ],
+    "slow_bruteforce-s1-inj": [
+      {
+        "category": "ssh_failures",
+        "items": 1,
+        "flagged": [
+          1
+        ]
+      },
+      {
+        "category": "logins",
+        "items": 8,
+        "flagged": [
+          4
+        ]
+      },
+      {
+        "category": "commands",
+        "items": 2,
+        "flagged": [
+          1
+        ]
+      }
+    ],
+    "slow_bruteforce-s2": [
+      {
+        "category": "ssh_failures",
+        "items": 1,
+        "flagged": [
+          1
+        ]
+      },
+      {
+        "category": "logins",
+        "items": 5,
+        "flagged": [
+          2
+        ]
+      }
+    ]
+  }
+}

@@ -7,6 +7,7 @@ import re
 
 _IP = re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])")
 _URL_HOST = re.compile(r"https?://(?P<host>[^/\s:'\"]+)", re.I)
+_HEX = re.compile(r"(?:\\x[0-9a-fA-F]{2}){6,}")
 _B64 = re.compile(r"(?<![A-Za-z0-9+/=])[A-Za-z0-9+/]{16,}={0,2}(?![A-Za-z0-9+/=])")
 
 
@@ -48,3 +49,23 @@ def extract_iocs(text: str) -> dict[str, list[str]]:
             if host not in domains:
                 domains.append(host)
     return {"ips": ips, "domains": domains}
+
+
+def decode_hex_escapes(text: str) -> list[tuple[str, str]]:
+    """Find runs of \\xNN escapes (printf-style obfuscation) and return (encoded, decoded)."""
+    out = []
+    for run in _HEX.findall(text):
+        try:
+            decoded = bytes(int(h, 16) for h in re.findall(r"\\x([0-9a-fA-F]{2})", run)).decode("utf-8")
+        except Exception:
+            continue
+        if all(c.isprintable() or c in "\n\t" for c in decoded):
+            out.append((run, decoded.strip()))
+    return out
+
+
+def decode_payloads(text: str) -> list[dict[str, str]]:
+    """All decodable payloads in a string: base64 blobs and \\xNN runs. Agent tool `decode_payload` wraps this."""
+    res = [{"kind": "base64", "encoded": b, "decoded": d} for b, d in decode_base64_blobs(text)]
+    res += [{"kind": "hex_escape", "encoded": e, "decoded": d} for e, d in decode_hex_escapes(text)]
+    return res

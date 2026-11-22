@@ -3,7 +3,10 @@ name = "socagent-lab"
 version = "0.1.0"
 description = "Synthetic Linux log lab with line-level ground truth for evaluating SOC investigation agents"
 requires-python = ">=3.10"
-dependencies = []  # stdlib only at this stage
+dependencies = []  # the lab, parser and rules are stdlib only
+
+[project.optional-dependencies]
+llm = ["ollama>=0.4"]  # only the agent needs it
 
 [build-system]
 requires = ["setuptools>=68"]

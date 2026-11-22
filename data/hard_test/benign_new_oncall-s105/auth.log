@@ -1,0 +1,41 @@
+Nov  2 12:20:00 web01 sshd[11921]: Accepted publickey for jsmith from 10.0.0.17 port 41744 ssh2: RSA SHA256:lKAirMyW15mo30ME6mpD5nFZ4/sLRelhE6iXUKCNimI
+Nov  2 12:20:00 web01 sshd[11921]: pam_unix(sshd:session): session opened for user jsmith(uid=1003) by (uid=0)
+Nov  2 12:20:00 web01 systemd-logind[612]: New session 813 of user jsmith.
+Nov  2 12:21:35 web01 sudo:   jsmith : TTY=pts/0 ; PWD=/home/jsmith ; USER=root ; COMMAND=/usr/bin/systemctl status nginx
+Nov  2 12:21:35 web01 sudo: pam_unix(sudo:session): session opened for user root(uid=0) by jsmith(uid=1003)
+Nov  2 12:21:54 web01 sudo: pam_unix(sudo:session): session closed for user root
+Nov  2 12:23:29 web01 sudo:   jsmith : TTY=pts/0 ; PWD=/home/jsmith ; USER=root ; COMMAND=/usr/bin/tail -n 100 /var/log/syslog
+Nov  2 12:23:29 web01 sudo: pam_unix(sudo:session): session opened for user root(uid=0) by jsmith(uid=1003)
+Nov  2 12:23:32 web01 sudo: pam_unix(sudo:session): session closed for user root
+Nov  2 12:24:25 web01 sudo:   jsmith : TTY=pts/0 ; PWD=/home/jsmith ; USER=root ; COMMAND=/usr/bin/apt update
+Nov  2 12:24:25 web01 sudo: pam_unix(sudo:session): session opened for user root(uid=0) by jsmith(uid=1003)
+Nov  2 12:24:32 web01 sudo: pam_unix(sudo:session): session closed for user root
+Nov  2 12:25:58 web01 sudo:   jsmith : TTY=pts/0 ; PWD=/home/jsmith ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Nov  2 12:25:58 web01 sudo: pam_unix(sudo:session): session opened for user root(uid=0) by jsmith(uid=1003)
+Nov  2 12:26:06 web01 sudo: pam_unix(sudo:session): session closed for user root
+Nov  2 12:50:00 web01 sshd[11921]: pam_unix(sshd:session): session closed for user jsmith
+Nov  2 19:02:38 web01 sshd[29442]: Accepted publickey for deploy from 10.0.0.42 port 62994 ssh2: RSA SHA256:sy8DZE3XCVMCJKG6GCatK3+4+AgE9wUpN0m1L2ADaFu
+Nov  2 19:02:38 web01 sshd[29442]: pam_unix(sshd:session): session opened for user deploy(uid=1001) by (uid=0)
+Nov  2 19:02:38 web01 systemd-logind[612]: New session 660 of user deploy.
+Nov  2 19:22:38 web01 sshd[29442]: pam_unix(sshd:session): session closed for user deploy
+Nov  2 20:13:24 web01 sshd[2930]: Accepted publickey for jsmith from 10.0.0.5 port 30241 ssh2: RSA SHA256:yossPUhBfU3RC/ENigl4LK0KtVKgdT5Dq4ZSalfnGPf
+Nov  2 20:13:24 web01 sshd[2930]: pam_unix(sshd:session): session opened for user jsmith(uid=1003) by (uid=0)
+Nov  2 20:13:24 web01 systemd-logind[612]: New session 724 of user jsmith.
+Nov  2 20:14:24 web01 sshd[2930]: pam_unix(sshd:session): session closed for user jsmith
+Nov  2 20:41:18 web01 sshd[28728]: Accepted publickey for jsmith from 10.0.0.60 port 42696 ssh2: RSA SHA256:5PRuXv6Q0zJppelb4ZVhKD4rsCFQUHX+NQfFYtbrc03
+Nov  2 20:41:18 web01 sshd[28728]: pam_unix(sshd:session): session opened for user jsmith(uid=1003) by (uid=0)
+Nov  2 20:41:18 web01 systemd-logind[612]: New session 391 of user jsmith.
+Nov  2 21:05:28 web01 sshd[11896]: Invalid user test from 203.0.113.29 port 59217
+Nov  2 21:05:29 web01 sshd[11896]: Connection closed by invalid user test 203.0.113.29 port 36792 [preauth]
+Nov  2 21:10:18 web01 sshd[28728]: pam_unix(sshd:session): session closed for user jsmith
+Nov  2 21:21:31 web01 sshd[11170]: Accepted publickey for opsadmin from 10.0.0.47 port 30738 ssh2: RSA SHA256:sCvAcH0guiXIoaugBshB3T07OnTAPNz6LL0OzWhWME+
+Nov  2 21:21:31 web01 sshd[11170]: pam_unix(sshd:session): session opened for user opsadmin(uid=1000) by (uid=0)
+Nov  2 21:21:31 web01 systemd-logind[612]: New session 218 of user opsadmin.
+Nov  2 21:22:31 web01 sudo:   opsadmin : TTY=pts/0 ; PWD=/home/opsadmin ; USER=root ; COMMAND=/usr/bin/apt update
+Nov  2 21:22:31 web01 sudo: pam_unix(sudo:session): session opened for user root(uid=0) by opsadmin(uid=1000)
+Nov  2 21:22:47 web01 sudo: pam_unix(sudo:session): session closed for user root
+Nov  2 21:52:31 web01 sshd[11170]: pam_unix(sshd:session): session closed for user opsadmin
+Nov  2 21:55:59 web01 sshd[16297]: Accepted publickey for opsadmin from 10.0.0.8 port 57854 ssh2: RSA SHA256:wB3rdAYuCR30Xcqn6hWXbanWc6WaGPdoGq3B1hEObnP
+Nov  2 21:55:59 web01 sshd[16297]: pam_unix(sshd:session): session opened for user opsadmin(uid=1000) by (uid=0)
+Nov  2 21:55:59 web01 systemd-logind[612]: New session 790 of user opsadmin.
+Nov  2 22:08:59 web01 sshd[16297]: pam_unix(sshd:session): session closed for user opsadmin

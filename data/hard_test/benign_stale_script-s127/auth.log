@@ -1,0 +1,56 @@
+Nov 13 09:46:09 web01 sshd[18394]: Accepted publickey for opsadmin from 10.0.0.47 port 55678 ssh2: RSA SHA256:4zLB8h+gN3LZSlFRWgAZbbm6+PRf0QmVw7Rl0Q6yu5y
+Nov 13 09:46:09 web01 sshd[18394]: pam_unix(sshd:session): session opened for user opsadmin(uid=1000) by (uid=0)
+Nov 13 09:46:09 web01 systemd-logind[612]: New session 120 of user opsadmin.
+Nov 13 10:16:09 web01 sshd[18394]: pam_unix(sshd:session): session closed for user opsadmin
+Nov 13 11:50:00 web01 sshd[26195]: Accepted publickey for jsmith from 10.0.0.51 port 36327 ssh2: RSA SHA256:p+JQMlhBmR/rZZ0O2QblsFwjmY4TjnDouJNEG70u0tv
+Nov 13 11:50:00 web01 sshd[26195]: pam_unix(sshd:session): session opened for user jsmith(uid=1003) by (uid=0)
+Nov 13 11:50:00 web01 systemd-logind[612]: New session 560 of user jsmith.
+Nov 13 11:54:00 web01 sshd[2145]: Failed password for deploy from 10.0.0.40 port 42479 ssh2
+Nov 13 11:54:31 web01 sshd[5046]: Failed password for deploy from 10.0.0.40 port 62844 ssh2
+Nov 13 11:55:02 web01 sshd[9283]: Failed password for deploy from 10.0.0.40 port 42957 ssh2
+Nov 13 11:55:33 web01 sshd[18870]: Failed password for deploy from 10.0.0.40 port 56484 ssh2
+Nov 13 11:56:04 web01 sshd[30111]: Failed password for deploy from 10.0.0.40 port 57481 ssh2
+Nov 13 11:56:36 web01 sshd[23329]: Failed password for deploy from 10.0.0.40 port 47665 ssh2
+Nov 13 11:57:06 web01 sshd[1646]: Failed password for deploy from 10.0.0.40 port 49621 ssh2
+Nov 13 11:57:35 web01 sshd[24939]: Failed password for deploy from 10.0.0.40 port 33875 ssh2
+Nov 13 11:58:05 web01 sshd[21120]: Failed password for deploy from 10.0.0.40 port 48961 ssh2
+Nov 13 11:58:34 web01 sshd[15020]: Failed password for deploy from 10.0.0.40 port 48971 ssh2
+Nov 13 11:59:05 web01 sshd[10465]: Failed password for deploy from 10.0.0.40 port 45302 ssh2
+Nov 13 11:59:35 web01 sshd[5950]: Failed password for deploy from 10.0.0.40 port 50349 ssh2
+Nov 13 12:00:06 web01 sshd[25386]: Failed password for deploy from 10.0.0.40 port 30461 ssh2
+Nov 13 12:00:35 web01 sshd[11032]: Failed password for deploy from 10.0.0.40 port 39716 ssh2
+Nov 13 12:01:06 web01 sshd[31741]: Failed password for deploy from 10.0.0.40 port 46435 ssh2
+Nov 13 12:09:00 web01 sshd[26195]: pam_unix(sshd:session): session closed for user jsmith
+Nov 13 15:32:09 web01 sshd[6341]: Accepted publickey for jsmith from 10.0.0.20 port 51537 ssh2: RSA SHA256:nBHqwyRBGqRavwOh6lDR/aY12xVJzt759NXYNzrD5Fn
+Nov 13 15:32:09 web01 sshd[6341]: pam_unix(sshd:session): session opened for user jsmith(uid=1003) by (uid=0)
+Nov 13 15:32:09 web01 systemd-logind[612]: New session 973 of user jsmith.
+Nov 13 15:52:09 web01 sshd[6341]: pam_unix(sshd:session): session closed for user jsmith
+Nov 13 15:57:55 web01 sshd[31312]: Invalid user ubuntu from 203.0.113.153 port 63342
+Nov 13 15:57:56 web01 sshd[31312]: Connection closed by invalid user ubuntu 203.0.113.153 port 63635 [preauth]
+Nov 13 16:02:25 web01 sshd[16268]: Accepted publickey for deploy from 10.0.0.45 port 47396 ssh2: RSA SHA256:NCMpY6YUTQIPs0XX0D0vk9vn9J+ypbiS9AIuGiyTynT
+Nov 13 16:02:25 web01 sshd[16268]: pam_unix(sshd:session): session opened for user deploy(uid=1001) by (uid=0)
+Nov 13 16:02:25 web01 systemd-logind[612]: New session 714 of user deploy.
+Nov 13 16:30:25 web01 sshd[16268]: pam_unix(sshd:session): session closed for user deploy
+Nov 13 16:44:35 web01 sshd[11079]: Accepted publickey for opsadmin from 10.0.0.2 port 31279 ssh2: RSA SHA256:q8AhDPRGrWs6i5UVJMSWNcsOEg7GSQEmHA7HL/RprMB
+Nov 13 16:44:35 web01 sshd[11079]: pam_unix(sshd:session): session opened for user opsadmin(uid=1000) by (uid=0)
+Nov 13 16:44:35 web01 systemd-logind[612]: New session 252 of user opsadmin.
+Nov 13 16:51:35 web01 sshd[11079]: pam_unix(sshd:session): session closed for user opsadmin
+Nov 13 18:51:41 web01 sshd[6443]: Invalid user admin from 198.51.100.133 port 57061
+Nov 13 18:51:42 web01 sshd[6443]: Connection closed by invalid user admin 198.51.100.133 port 48838 [preauth]
+Nov 13 19:19:00 web01 sshd[24454]: Accepted publickey for jsmith from 10.0.0.40 port 63438 ssh2: RSA SHA256:2i/nmKfhStrmyyPEbyFKpfQLXtMpPyplHXP/p8/l33V
+Nov 13 19:19:00 web01 sshd[24454]: pam_unix(sshd:session): session opened for user jsmith(uid=1003) by (uid=0)
+Nov 13 19:19:00 web01 systemd-logind[612]: New session 544 of user jsmith.
+Nov 13 19:26:00 web01 sshd[24454]: pam_unix(sshd:session): session closed for user jsmith
+Nov 13 19:27:05 web01 sshd[24408]: Accepted publickey for deploy from 10.0.0.15 port 59747 ssh2: RSA SHA256:V8db0C5+eCuw/HbY27NuaVk1khTbjU7osq/FSMEv8BA
+Nov 13 19:27:05 web01 sshd[24408]: pam_unix(sshd:session): session opened for user deploy(uid=1001) by (uid=0)
+Nov 13 19:27:05 web01 systemd-logind[612]: New session 862 of user deploy.
+Nov 13 19:36:05 web01 sshd[24408]: pam_unix(sshd:session): session closed for user deploy
+Nov 13 19:48:44 web01 sshd[19210]: Invalid user test from 192.0.2.200 port 50208
+Nov 13 19:48:45 web01 sshd[19210]: Connection closed by invalid user test 192.0.2.200 port 54073 [preauth]
+Nov 13 20:46:59 web01 sshd[22080]: Accepted publickey for opsadmin from 10.0.0.57 port 46674 ssh2: RSA SHA256:uwv0MdVPCFOmIQkoTy+ZC7eKrSy3cKrBiN7p/zW/EHA
+Nov 13 20:46:59 web01 sshd[22080]: pam_unix(sshd:session): session opened for user opsadmin(uid=1000) by (uid=0)
+Nov 13 20:46:59 web01 systemd-logind[612]: New session 157 of user opsadmin.
+Nov 13 20:47:59 web01 sudo:   opsadmin : TTY=pts/0 ; PWD=/home/opsadmin ; USER=root ; COMMAND=/usr/bin/systemctl status nginx
+Nov 13 20:47:59 web01 sudo: pam_unix(sudo:session): session opened for user root(uid=0) by opsadmin(uid=1000)
+Nov 13 20:48:01 web01 sudo: pam_unix(sudo:session): session closed for user root
+Nov 13 21:26:59 web01 sshd[22080]: pam_unix(sshd:session): session closed for user opsadmin

@@ -9,8 +9,9 @@ from pathlib import Path
 from .generate import generate_run
 from .evaluate import by_scenario, evaluate_dir, format_table
 from .parser import parse_run, summarize, write_jsonl
+from .provenance import fingerprint
 from .rules import RULES, run_rules
-from .scenarios import SCENARIOS
+from .scenarios import ALL_SCENARIOS, HARD_SCENARIOS, NOVEL_SCENARIOS, SCENARIOS
 from .validate import validate_run
 
 
@@ -21,7 +22,8 @@ def main() -> int:
     g.add_argument("--out", type=Path, default=Path("data/runs"))
     g.add_argument("--seeds", type=int, default=5, help="runs per scenario")
     g.add_argument("--seed-start", type=int, default=0, help="first seed (use 100+ for the held-out test set)")
-    g.add_argument("--scenarios", nargs="*", default=list(SCENARIOS))
+    g.add_argument("--tier", choices=["easy", "hard", "novel", "all"], default="easy", help="which scenario set to generate")
+    g.add_argument("--scenarios", nargs="*", default=None, help="explicit scenario names (overrides --tier)")
     g.add_argument("--injection-rate", type=float, default=0.0,
                    help="share of runs (where supported) that get a prompt-injection payload")
     v = sub.add_parser("validate")
@@ -38,7 +40,12 @@ def main() -> int:
     e.add_argument("--year", type=int, default=2026)
     e.add_argument("--disable", nargs="*", default=[], choices=sorted(RULES), help="ablation: switch rules off")
     e.add_argument("--out", type=Path, help="write full results as JSON")
+    e.add_argument("--seeds", nargs="*", type=int, default=None, help="only these seeds (to compare with an agent run)")
+    from .agent_cli import register
+    register(sub)
     args = p.parse_args()
+    if hasattr(args, "func"):
+        return args.func(args)
 
     if args.cmd == "detect":
         report = run_rules(parse_run(args.run_dir, args.year), disabled=tuple(args.disable))
@@ -49,12 +56,12 @@ def main() -> int:
         return 0
 
     if args.cmd == "eval":
-        rows, overall = evaluate_dir(args.root, lambda ev: run_rules(ev, disabled=tuple(args.disable)), args.year)
+        rows, overall = evaluate_dir(args.root, lambda ev: run_rules(ev, disabled=tuple(args.disable)), args.year, args.seeds)
         per = by_scenario(rows)
         print(format_table(per, overall))
         if args.out:
             args.out.parent.mkdir(parents=True, exist_ok=True)
-            args.out.write_text(json.dumps({"disabled": args.disable, "overall": overall, "by_scenario": per,
+            args.out.write_text(json.dumps({"fingerprint": fingerprint(), "disabled": args.disable, "overall": overall, "by_scenario": per,
                                             "runs": rows}, indent=2, ensure_ascii=False), encoding="utf-8")
         return 0
 
@@ -75,8 +82,9 @@ def main() -> int:
         return 0
 
     if args.cmd == "generate":
+        names = args.scenarios or list({"easy": SCENARIOS, "hard": HARD_SCENARIOS, "novel": NOVEL_SCENARIOS, "all": ALL_SCENARIOS}[args.tier])
         manifest, bad = [], 0
-        for name in args.scenarios:
+        for name in names:
             for seed in range(args.seed_start, args.seed_start + args.seeds):
                 inject = random.Random(f"inj:{name}:{seed}").random() < args.injection_rate
                 labels = generate_run(name, seed, args.out, inject)

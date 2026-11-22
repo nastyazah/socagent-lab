@@ -1,0 +1,83 @@
+Nov  4 04:54:12 web01 sshd[8143]: Failed password for root from 198.51.100.241 port 42214 ssh2
+Nov  4 04:55:50 web01 sshd[24782]: Failed password for deploy from 198.51.100.129 port 45716 ssh2
+Nov  4 04:55:53 web01 sshd[13301]: Failed password for root from 203.0.113.210 port 44290 ssh2
+Nov  4 04:56:01 web01 sshd[2957]: Failed password for root from 203.0.113.194 port 56688 ssh2
+Nov  4 04:56:05 web01 sshd[19082]: Failed password for root from 203.0.113.81 port 60771 ssh2
+Nov  4 04:56:22 web01 sshd[18635]: Failed password for root from 192.0.2.239 port 52184 ssh2
+Nov  4 04:56:24 web01 sshd[10160]: Failed password for deploy from 192.0.2.239 port 39798 ssh2
+Nov  4 04:56:27 web01 sshd[26837]: Invalid user ubuntu from 198.51.100.79 port 48023
+Nov  4 04:56:28 web01 sshd[26837]: Failed password for invalid user ubuntu from 198.51.100.79 port 48023 ssh2
+Nov  4 04:56:31 web01 sshd[17366]: Invalid user ubuntu from 203.0.113.154 port 35504
+Nov  4 04:56:31 web01 sshd[17366]: Failed password for invalid user ubuntu from 203.0.113.154 port 35504 ssh2
+Nov  4 04:56:36 web01 sshd[15236]: Failed password for deploy from 198.51.100.241 port 31126 ssh2
+Nov  4 04:56:42 web01 sshd[22393]: Invalid user test from 198.51.100.241 port 51535
+Nov  4 04:56:42 web01 sshd[22393]: Failed password for invalid user test from 198.51.100.241 port 51535 ssh2
+Nov  4 04:56:56 web01 sshd[5023]: Invalid user test from 203.0.113.154 port 59730
+Nov  4 04:56:56 web01 sshd[5023]: Failed password for invalid user test from 203.0.113.154 port 59730 ssh2
+Nov  4 04:57:02 web01 sshd[23950]: Failed password for root from 192.0.2.98 port 61534 ssh2
+Nov  4 04:57:07 web01 sshd[27375]: Invalid user ubuntu from 203.0.113.125 port 62348
+Nov  4 04:57:07 web01 sshd[27375]: Failed password for invalid user ubuntu from 203.0.113.125 port 62348 ssh2
+Nov  4 04:57:52 web01 sshd[12542]: Invalid user ubuntu from 192.0.2.199 port 31207
+Nov  4 04:57:52 web01 sshd[12542]: Failed password for invalid user ubuntu from 192.0.2.199 port 31207 ssh2
+Nov  4 04:57:56 web01 sshd[30161]: Invalid user test from 192.0.2.169 port 62189
+Nov  4 04:57:56 web01 sshd[30161]: Failed password for invalid user test from 192.0.2.169 port 62189 ssh2
+Nov  4 04:58:22 web01 sshd[28544]: Invalid user admin from 203.0.113.194 port 49415
+Nov  4 04:58:22 web01 sshd[28544]: Failed password for invalid user admin from 203.0.113.194 port 49415 ssh2
+Nov  4 04:59:18 web01 sshd[9786]: Failed password for deploy from 192.0.2.169 port 43803 ssh2
+Nov  4 04:59:44 web01 sshd[3125]: Invalid user test from 203.0.113.81 port 39616
+Nov  4 04:59:44 web01 sshd[3125]: Failed password for invalid user test from 203.0.113.81 port 39616 ssh2
+Nov  4 05:00:11 web01 sshd[30781]: Invalid user ubuntu from 192.0.2.239 port 48580
+Nov  4 05:00:11 web01 sshd[30781]: Failed password for invalid user ubuntu from 192.0.2.239 port 48580 ssh2
+Nov  4 05:00:32 web01 sshd[17952]: Invalid user test from 198.51.100.79 port 53786
+Nov  4 05:00:32 web01 sshd[17952]: Failed password for invalid user test from 198.51.100.79 port 53786 ssh2
+Nov  4 05:01:18 web01 sshd[11619]: Invalid user admin from 203.0.113.125 port 42290
+Nov  4 05:01:18 web01 sshd[11619]: Failed password for invalid user admin from 203.0.113.125 port 42290 ssh2
+Nov  4 05:01:29 web01 sshd[13098]: Failed password for root from 203.0.113.210 port 52486 ssh2
+Nov  4 05:01:40 web01 sshd[11913]: Failed password for root from 192.0.2.199 port 56381 ssh2
+Nov  4 05:01:50 web01 sshd[1157]: Invalid user test from 198.51.100.129 port 61267
+Nov  4 05:01:51 web01 sshd[1157]: Failed password for invalid user test from 198.51.100.129 port 61267 ssh2
+Nov  4 05:02:06 web01 sshd[13727]: Invalid user test from 198.51.100.79 port 60048
+Nov  4 05:02:07 web01 sshd[13727]: Failed password for invalid user test from 198.51.100.79 port 60048 ssh2
+Nov  4 05:03:17 web01 sshd[24704]: Invalid user test from 198.51.100.241 port 50795
+Nov  4 05:03:17 web01 sshd[24704]: Failed password for invalid user test from 198.51.100.241 port 50795 ssh2
+Nov  4 05:03:20 web01 sshd[13086]: Invalid user ubuntu from 198.51.100.129 port 61946
+Nov  4 05:03:20 web01 sshd[13086]: Failed password for invalid user ubuntu from 198.51.100.129 port 61946 ssh2
+Nov  4 05:03:27 web01 sshd[14774]: Failed password for root from 203.0.113.210 port 46519 ssh2
+Nov  4 05:03:31 web01 sshd[19248]: Invalid user ubuntu from 203.0.113.194 port 40011
+Nov  4 05:03:31 web01 sshd[19248]: Failed password for invalid user ubuntu from 203.0.113.194 port 40011 ssh2
+Nov  4 05:03:33 web01 sshd[30353]: Failed password for deploy from 203.0.113.154 port 47498 ssh2
+Nov  4 05:04:56 web01 sshd[9490]: Failed password for deploy from 203.0.113.125 port 64003 ssh2
+Nov  4 05:05:44 web01 sshd[6170]: Invalid user admin from 203.0.113.210 port 33562
+Nov  4 05:05:44 web01 sshd[6170]: Failed password for invalid user admin from 203.0.113.210 port 33562 ssh2
+Nov  4 05:05:59 web01 sshd[31874]: Invalid user admin from 192.0.2.239 port 53060
+Nov  4 05:05:59 web01 sshd[31874]: Failed password for invalid user admin from 192.0.2.239 port 53060 ssh2
+Nov  4 05:07:29 web01 sshd[8097]: Failed password for root from 203.0.113.194 port 31841 ssh2
+Nov  4 05:08:04 web01 sshd[24680]: Invalid user admin from 198.51.100.129 port 35542
+Nov  4 05:08:04 web01 sshd[24680]: Failed password for invalid user admin from 198.51.100.129 port 35542 ssh2
+Nov  4 05:08:19 web01 sshd[1407]: Failed password for root from 203.0.113.81 port 54863 ssh2
+Nov  4 05:08:21 web01 sshd[12877]: Failed password for root from 192.0.2.98 port 40819 ssh2
+Nov  4 05:09:02 web01 sshd[19870]: Accepted password for deploy from 192.0.2.199 port 34310 ssh2
+Nov  4 05:09:02 web01 sshd[19870]: pam_unix(sshd:session): session opened for user deploy(uid=1001) by (uid=0)
+Nov  4 05:09:02 web01 systemd-logind[612]: New session 530 of user deploy.
+Nov  4 05:17:02 web01 sshd[19870]: pam_unix(sshd:session): session closed for user deploy
+Nov  4 07:25:35 web01 sshd[8773]: Invalid user test from 198.51.100.122 port 42893
+Nov  4 07:25:36 web01 sshd[8773]: Connection closed by invalid user test 198.51.100.122 port 35090 [preauth]
+Nov  4 07:28:33 web01 sshd[7651]: Accepted publickey for opsadmin from 10.0.0.53 port 49781 ssh2: RSA SHA256:SmV7eFvlaAjE02IRQ/gQoAyC0jNCUCb/6UpkandfB+A
+Nov  4 07:28:33 web01 sshd[7651]: pam_unix(sshd:session): session opened for user opsadmin(uid=1000) by (uid=0)
+Nov  4 07:28:33 web01 systemd-logind[612]: New session 54 of user opsadmin.
+Nov  4 07:29:33 web01 sudo:   opsadmin : TTY=pts/0 ; PWD=/home/opsadmin ; USER=root ; COMMAND=/usr/bin/systemctl status nginx
+Nov  4 07:29:33 web01 sudo: pam_unix(sudo:session): session opened for user root(uid=0) by opsadmin(uid=1000)
+Nov  4 07:29:45 web01 sudo: pam_unix(sudo:session): session closed for user root
+Nov  4 07:46:02 web01 sshd[14623]: Accepted publickey for opsadmin from 10.0.0.58 port 52883 ssh2: RSA SHA256:CXjozS1Fy1du0mLX/DCKsaXMnutgiLwaxgR8Xg4gkne
+Nov  4 07:46:02 web01 sshd[14623]: pam_unix(sshd:session): session opened for user opsadmin(uid=1000) by (uid=0)
+Nov  4 07:46:02 web01 systemd-logind[612]: New session 510 of user opsadmin.
+Nov  4 08:00:33 web01 sshd[7651]: pam_unix(sshd:session): session closed for user opsadmin
+Nov  4 08:21:02 web01 sshd[14623]: pam_unix(sshd:session): session closed for user opsadmin
+Nov  4 10:37:27 web01 sshd[27769]: Accepted publickey for jsmith from 10.0.0.20 port 39204 ssh2: RSA SHA256:6h3EtVA040VpxEN6R+r77KwPTxze3A4THQxHuJM9Oy6
+Nov  4 10:37:27 web01 sshd[27769]: pam_unix(sshd:session): session opened for user jsmith(uid=1003) by (uid=0)
+Nov  4 10:37:27 web01 systemd-logind[612]: New session 930 of user jsmith.
+Nov  4 11:00:27 web01 sshd[27769]: pam_unix(sshd:session): session closed for user jsmith
+Nov  4 11:01:46 web01 sshd[22727]: Accepted publickey for opsadmin from 10.0.0.53 port 62899 ssh2: RSA SHA256:Mu1SHtfb1T7YMVbjso12ZfLHYWnSOhU1XkfLI1PHJex
+Nov  4 11:01:46 web01 sshd[22727]: pam_unix(sshd:session): session opened for user opsadmin(uid=1000) by (uid=0)
+Nov  4 11:01:46 web01 systemd-logind[612]: New session 448 of user opsadmin.
+Nov  4 11:16:46 web01 sshd[22727]: pam_unix(sshd:session): session closed for user opsadmin

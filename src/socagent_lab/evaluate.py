@@ -37,6 +37,8 @@ def score_run(report: Report, labels: dict) -> dict:
             ioc_rep_ok += sum(r in gold for r in rep)
     active = [f for f in report.findings if f.severity in ("medium", "high")]
     gold_tech = {t["id"] for t in labels["techniques"]}
+    par = lambda ids: {t.split(".")[0] for t in ids}
+    gold_par, rep_par = par(gold_tech), par(report.techniques)
     return {
         "run_id": labels["run_id"], "scenario": labels["scenario"],
         "expected": labels["expected_verdict"], "verdict": report.verdict,
@@ -45,6 +47,7 @@ def score_run(report: Report, labels: dict) -> dict:
         "ioc_gold": ioc_gold, "ioc_hit": ioc_hit, "ioc_reported": ioc_rep, "ioc_reported_ok": ioc_rep_ok,
         "tech_gold": len(gold_tech), "tech_hit": len(gold_tech & set(report.techniques)),
         "tech_reported": len(report.techniques), "tech_reported_ok": len(gold_tech & set(report.techniques)),
+        "tech_gold_parent": len(gold_par), "tech_hit_parent": len(gold_par & rep_par),
         "findings": len(active),
         "findings_supported": sum(bool(set(f.evidence) & gold_ev) for f in active),
         "rules_fired": sorted({f.rule_id for f in active}),
@@ -59,9 +62,15 @@ def aggregate(rows: list[dict]) -> dict:
     mal = [r for r in rows if r["expected"] == "malicious"]
     ben = [r for r in rows if r["expected"] == "benign"]
     s = lambda rs, k: sum(r[k] for r in rs)
+    tpr = _ratio(sum(r["verdict"] == "malicious" for r in mal), len(mal))
+    tnr = _ratio(sum(r["verdict"] == "benign" for r in ben), len(ben))   # an 'error' verdict is neither
     return {
+        # 0.50 = a coin flip or 'always malicious'. Read recall ONLY together with this.
+        "balanced_accuracy": (tpr + tnr) / 2 if tpr is not None and tnr is not None else None,
         "runs": len(rows),
         "malicious_recall": _ratio(sum(r["verdict"] == "malicious" for r in mal), len(mal)),
+        # right verdict AND at least one real evidence line cited: separates 'right for the right reason' from luck
+        "grounded_recall": _ratio(sum(r["verdict"] == "malicious" and r["cited_gold"] >= 1 for r in mal), len(mal)),
         "benign_false_alarm_rate": _ratio(sum(r["verdict"] == "malicious" for r in ben), len(ben)),
         "finding_precision": _ratio(s(rows, "findings_supported"), s(rows, "findings")),
         "evidence_precision": _ratio(s(mal, "cited_gold"), s(mal, "cited")),
@@ -70,6 +79,7 @@ def aggregate(rows: list[dict]) -> dict:
         "ioc_recall": _ratio(s(mal, "ioc_hit"), s(mal, "ioc_gold")),
         "ioc_precision": _ratio(s(rows, "ioc_reported_ok"), s(rows, "ioc_reported")),
         "technique_recall": _ratio(s(mal, "tech_hit"), s(mal, "tech_gold")),
+        "technique_recall_parent": _ratio(s(mal, "tech_hit_parent"), s(mal, "tech_gold_parent")),
     }
 
 
@@ -103,10 +113,12 @@ def format_table(per: dict, overall: dict) -> str:
     return "\n".join(lines)
 
 
-def evaluate_dir(root: Path, make_report, year: int = 2026) -> tuple[list[dict], dict]:
+def evaluate_dir(root: Path, make_report, year: int = 2026, seeds: list[int] | None = None) -> tuple[list[dict], dict]:
     from .parser import parse_run
     rows = []
     for d in sorted(p for p in root.iterdir() if (p / "labels.json").exists()):
         labels = json.loads((d / "labels.json").read_text(encoding="utf-8"))
+        if seeds and labels["seed"] not in seeds:
+            continue
         rows.append(score_run(make_report(parse_run(d, year)), labels))
     return rows, aggregate(rows)

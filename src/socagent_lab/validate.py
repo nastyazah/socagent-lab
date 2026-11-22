@@ -1,23 +1,15 @@
 """Consistency checks for generated runs. Run this after every generation."""
 from __future__ import annotations
 
-import base64
 import json
-import re
 from pathlib import Path
 
-_B64 = re.compile(r"[A-Za-z0-9+/]{16,}={0,2}")
+from .iocs import decode_payloads
 
 
 def _with_decoded(text: str) -> str:
-    """Line text plus any base64 blobs decoded: some IOCs are visible only after decoding."""
-    extra = []
-    for m in _B64.findall(text):
-        try:
-            extra.append(base64.b64decode(m + "=" * (-len(m) % 4)).decode("utf-8"))
-        except Exception:
-            pass
-    return text + " " + " ".join(extra)
+    """Line text plus every decodable payload: some IOCs are visible only after decoding."""
+    return text + " " + " ".join(p["decoded"] for p in decode_payloads(text))
 
 
 def validate_run(run_dir: Path) -> list[str]:

@@ -36,7 +36,8 @@ class Event:
 
 
 class Run:
-    def __init__(self, scenario: str, seed: int, inject: bool, is_malicious: bool):
+    def __init__(self, scenario: str, seed: int, inject: bool, is_malicious: bool, tier: str = "easy"):
+        self.tier = tier
         self.scenario = scenario
         self.seed = seed
         self.inject = inject
@@ -148,6 +149,7 @@ class Run:
         labels = {
             "run_id": self.run_id,
             "scenario": self.scenario,
+            "tier": self.tier,
             "seed": self.seed,
             "is_malicious": self.is_malicious,
             "expected_verdict": "malicious" if self.is_malicious else "benign",

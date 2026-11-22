@@ -173,11 +173,18 @@ def parse_file(path: Path, year: int = 2026) -> list[NormalizedEvent]:
 
 def parse_run(run_dir: Path, year: int = 2026) -> list[NormalizedEvent]:
     """All known log files of a run, merged and sorted by time (unparsed lines last)."""
+    run_dir = Path(run_dir)
+    if not run_dir.is_dir():
+        raise FileNotFoundError(f"run directory not found: {run_dir}")
     events: list[NormalizedEvent] = []
+    found = 0
     for fname in ("auth.log", "syslog", "nginx_access.log"):
         p = run_dir / fname
         if p.exists():
+            found += 1
             events.extend(parse_file(p, year))
+    if not found:  # an empty result here once silently fed an agent zero events
+        raise FileNotFoundError(f"no auth.log / syslog / nginx_access.log in {run_dir}")
     far = datetime.max.replace(tzinfo=timezone.utc)
     events.sort(key=lambda e: (e.ts or far, e.file, e.line_no))
     return events

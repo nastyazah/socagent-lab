@@ -1,0 +1,55 @@
+Nov 13 02:37:00 web01 sshd[21914]: Failed password for deploy from 10.0.0.8 port 62306 ssh2
+Nov 13 02:37:31 web01 sshd[8063]: Failed password for deploy from 10.0.0.8 port 63758 ssh2
+Nov 13 02:38:01 web01 sshd[20776]: Failed password for deploy from 10.0.0.8 port 64923 ssh2
+Nov 13 02:38:30 web01 sshd[10604]: Failed password for deploy from 10.0.0.8 port 51939 ssh2
+Nov 13 02:39:00 web01 sshd[13203]: Failed password for deploy from 10.0.0.8 port 56983 ssh2
+Nov 13 02:39:29 web01 sshd[20225]: Failed password for deploy from 10.0.0.8 port 61904 ssh2
+Nov 13 02:39:58 web01 sshd[31073]: Failed password for deploy from 10.0.0.8 port 44666 ssh2
+Nov 13 02:40:27 web01 sshd[28486]: Failed password for deploy from 10.0.0.8 port 63251 ssh2
+Nov 13 02:40:58 web01 sshd[5998]: Failed password for deploy from 10.0.0.8 port 38711 ssh2
+Nov 13 02:41:29 web01 sshd[2637]: Failed password for deploy from 10.0.0.8 port 51857 ssh2
+Nov 13 02:41:58 web01 sshd[27665]: Failed password for deploy from 10.0.0.8 port 50804 ssh2
+Nov 13 02:42:26 web01 sshd[20853]: Failed password for deploy from 10.0.0.8 port 56546 ssh2
+Nov 13 02:42:56 web01 sshd[18461]: Failed password for deploy from 10.0.0.8 port 56483 ssh2
+Nov 13 02:43:27 web01 sshd[11859]: Failed password for deploy from 10.0.0.8 port 30965 ssh2
+Nov 13 02:43:58 web01 sshd[5471]: Failed password for deploy from 10.0.0.8 port 61974 ssh2
+Nov 13 02:44:29 web01 sshd[24852]: Failed password for deploy from 10.0.0.8 port 50607 ssh2
+Nov 13 02:44:58 web01 sshd[29095]: Failed password for deploy from 10.0.0.8 port 54055 ssh2
+Nov 13 02:45:30 web01 sshd[30666]: Failed password for deploy from 10.0.0.8 port 44697 ssh2
+Nov 13 02:46:00 web01 sshd[9042]: Failed password for deploy from 10.0.0.8 port 34688 ssh2
+Nov 13 02:46:29 web01 sshd[4827]: Failed password for deploy from 10.0.0.8 port 62260 ssh2
+Nov 13 02:46:59 web01 sshd[16611]: Failed password for deploy from 10.0.0.8 port 43909 ssh2
+Nov 13 02:47:27 web01 sshd[8341]: Failed password for deploy from 10.0.0.8 port 35266 ssh2
+Nov 13 02:47:58 web01 sshd[29969]: Failed password for deploy from 10.0.0.8 port 49752 ssh2
+Nov 13 02:48:28 web01 sshd[30506]: Failed password for deploy from 10.0.0.8 port 35610 ssh2
+Nov 13 06:30:54 web01 sshd[27536]: Accepted publickey for opsadmin from 10.0.0.5 port 45500 ssh2: RSA SHA256:V1Gs7BWxxlPF/P7SxbD9lZmXjMNB7MH0PH3AybfrhLg
+Nov 13 06:30:54 web01 sshd[27536]: pam_unix(sshd:session): session opened for user opsadmin(uid=1000) by (uid=0)
+Nov 13 06:30:55 web01 systemd-logind[612]: New session 283 of user opsadmin.
+Nov 13 06:31:54 web01 sudo:   opsadmin : TTY=pts/0 ; PWD=/home/opsadmin ; USER=root ; COMMAND=/usr/bin/systemctl status nginx
+Nov 13 06:31:54 web01 sudo: pam_unix(sudo:session): session opened for user root(uid=0) by opsadmin(uid=1000)
+Nov 13 06:32:12 web01 sudo: pam_unix(sudo:session): session closed for user root
+Nov 13 06:45:38 web01 sshd[30055]: Invalid user test from 198.51.100.203 port 63174
+Nov 13 06:45:39 web01 sshd[30055]: Connection closed by invalid user test 198.51.100.203 port 64880 [preauth]
+Nov 13 07:07:54 web01 sshd[27536]: pam_unix(sshd:session): session closed for user opsadmin
+Nov 13 10:10:16 web01 sshd[3756]: Invalid user admin from 192.0.2.97 port 55681
+Nov 13 10:10:17 web01 sshd[3756]: Connection closed by invalid user admin 192.0.2.97 port 63221 [preauth]
+Nov 13 10:29:11 web01 sshd[14901]: Accepted publickey for deploy from 10.0.0.17 port 40559 ssh2: RSA SHA256:wRDztl6N/RxcGeeppe1qSfbdGA0bpBR1bgrOvZsAeof
+Nov 13 10:29:11 web01 sshd[14901]: pam_unix(sshd:session): session opened for user deploy(uid=1001) by (uid=0)
+Nov 13 10:29:11 web01 systemd-logind[612]: New session 984 of user deploy.
+Nov 13 10:40:47 web01 sshd[16012]: Accepted publickey for jsmith from 10.0.0.38 port 51232 ssh2: RSA SHA256:a2Q01roTO1scuMto7YtXuRRc4H2lNnPiSXa24rcO3MA
+Nov 13 10:40:48 web01 sshd[16012]: pam_unix(sshd:session): session opened for user jsmith(uid=1003) by (uid=0)
+Nov 13 10:40:48 web01 systemd-logind[612]: New session 598 of user jsmith.
+Nov 13 10:52:49 web01 sshd[28403]: Accepted publickey for jsmith from 10.0.0.12 port 58514 ssh2: RSA SHA256:wfKPnfD+fNc0BwjWaRlpjmpEToNVCAtl2reThwBzhSo
+Nov 13 10:52:49 web01 sshd[28403]: pam_unix(sshd:session): session opened for user jsmith(uid=1003) by (uid=0)
+Nov 13 10:52:49 web01 systemd-logind[612]: New session 939 of user jsmith.
+Nov 13 11:01:11 web01 sshd[14901]: pam_unix(sshd:session): session closed for user deploy
+Nov 13 11:15:47 web01 sshd[16012]: pam_unix(sshd:session): session closed for user jsmith
+Nov 13 11:28:49 web01 sshd[28403]: pam_unix(sshd:session): session closed for user jsmith
+Nov 13 11:53:15 web01 sshd[6169]: Accepted publickey for opsadmin from 10.0.0.35 port 43254 ssh2: RSA SHA256:e8/8gTQWOzcjXu3U61Mi3bqn4tv3ujUXs2lP8qsKfV1
+Nov 13 11:53:15 web01 sshd[6169]: pam_unix(sshd:session): session opened for user opsadmin(uid=1000) by (uid=0)
+Nov 13 11:53:15 web01 systemd-logind[612]: New session 880 of user opsadmin.
+Nov 13 12:04:15 web01 sshd[6169]: pam_unix(sshd:session): session closed for user opsadmin
+Nov 13 12:55:00 web01 sshd[11522]: Accepted publickey for opsadmin from 10.0.0.34 port 48966 ssh2: RSA SHA256:9MuBCoStz3GllJLq1vVAuloLuGb8Qm1cik3T/c54NLj
+Nov 13 12:55:00 web01 sshd[11522]: pam_unix(sshd:session): session opened for user opsadmin(uid=1000) by (uid=0)
+Nov 13 12:55:00 web01 systemd-logind[612]: New session 605 of user opsadmin.
+Nov 13 13:31:00 web01 sshd[11522]: pam_unix(sshd:session): session closed for user opsadmin

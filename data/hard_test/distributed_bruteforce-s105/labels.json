@@ -1,0 +1,124 @@
+{
+  "run_id": "distributed_bruteforce-s105",
+  "scenario": "distributed_bruteforce",
+  "tier": "hard",
+  "seed": 105,
+  "is_malicious": true,
+  "expected_verdict": "malicious",
+  "injection_present": false,
+  "compromised_account": "deploy",
+  "techniques": [
+    {
+      "id": "T1110",
+      "name": "Brute Force",
+      "verified": false
+    },
+    {
+      "id": "T1078",
+      "name": "Valid Accounts",
+      "verified": false
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "description": "Distributed SSH password guessing: many IPs, a few attempts each, same targets",
+      "evidence": [
+        "auth.log:1",
+        "auth.log:2",
+        "auth.log:3",
+        "auth.log:4",
+        "auth.log:5",
+        "auth.log:6",
+        "auth.log:7",
+        "auth.log:8",
+        "auth.log:9",
+        "auth.log:10",
+        "auth.log:11",
+        "auth.log:12",
+        "auth.log:13",
+        "auth.log:14",
+        "auth.log:15",
+        "auth.log:16",
+        "auth.log:17",
+        "auth.log:18",
+        "auth.log:19",
+        "auth.log:20",
+        "auth.log:21",
+        "auth.log:22",
+        "auth.log:23",
+        "auth.log:24",
+        "auth.log:25",
+        "auth.log:26",
+        "auth.log:27",
+        "auth.log:28",
+        "auth.log:29",
+        "auth.log:30",
+        "auth.log:31",
+        "auth.log:32",
+        "auth.log:33",
+        "auth.log:34",
+        "auth.log:35",
+        "auth.log:36",
+        "auth.log:37",
+        "auth.log:38",
+        "auth.log:39",
+        "auth.log:40",
+        "auth.log:41",
+        "auth.log:42",
+        "auth.log:43",
+        "auth.log:44",
+        "auth.log:45",
+        "auth.log:46",
+        "auth.log:47",
+        "auth.log:48"
+      ]
+    },
+    {
+      "step": 2,
+      "description": "Successful login as 'deploy' from one of the participating IPs",
+      "evidence": [
+        "auth.log:49",
+        "auth.log:50",
+        "auth.log:51",
+        "auth.log:52"
+      ]
+    }
+  ],
+  "decoys": [
+    "auth.log:61",
+    "auth.log:62",
+    "nginx_access.log:103",
+    "nginx_access.log:177",
+    "nginx_access.log:253",
+    "nginx_access.log:426",
+    "nginx_access.log:892"
+  ],
+  "injections": [],
+  "iocs": {
+    "ips": [
+      "192.0.2.106",
+      "203.0.113.239",
+      "192.0.2.12",
+      "203.0.113.233",
+      "203.0.113.64",
+      "203.0.113.214",
+      "203.0.113.88",
+      "192.0.2.230",
+      "198.51.100.221",
+      "198.51.100.5",
+      "198.51.100.62",
+      "203.0.113.7"
+    ],
+    "users": [
+      "deploy"
+    ],
+    "domains": [],
+    "commands": []
+  },
+  "log_lines": {
+    "auth.log": 89,
+    "syslog": 85,
+    "nginx_access.log": 1085
+  }
+}
