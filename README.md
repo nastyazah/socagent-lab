@@ -277,6 +277,109 @@ dev-seeds, а потім тестувати на seeds 100+ тих самих ш
 triage виводить веб-клієнтів лише з ≥3 помилками, тож атака не потрапляє до списку (0/5). Максимальний recall
 triage на novel = 25/30 ≈ 0.83. Це слабкість перелічувача, а не моделі: у звіті її треба показувати окремо.
 
+### Результат на novel (pipeline fingerprint 76ac985e4b60, `qwen2.5:3b`, triage t2, 45 прогонів, один запуск)
+| | dev (hard s1-2) | novel |
+|---|---|---|
+| triage t2: атаки виявлено | 6/6 | 7/30 (0.23) |
+| triage t2: хибні тривоги | 0/6 | 0/15 |
+| triage t2: balanced_accuracy | 1.00 | ≈0.62 |
+| правила: атаки / хибні тривоги | 4/6 / 6/6 | 15/30 / 5/15 |
+| правила: balanced_accuracy | 0.33 | ≈0.58 |
+
+Узагальнення відсутнє: 1.00 на dev було наслідком налаштування під шаблони. На novel triage майже не дає хибних тривог,
+але пропускає понад три чверті атак; правила навпаки. За balanced_accuracy вони в межах шуму.
+Піймано лише `reverse_shell_cron` (5/5, відверте `/dev/tcp`); `log_tampering`, `post_compromise_recon`, `web_shell` 0/5.
+Досяжних для triage атак 25 (див. стелю), піймано 7.
+
+**Гіпотеза, яку треба перевірити (без змін коду конвеєра):** між `t1` і `t2` модель перекинулась із «усе зловмисне» на
+«майже все безневинне», хоча різниця лише у формулюванні. Схоже, що вона виконує приор промпта, а не розрізняє зміст.
+Альтернатива: 3B просто не знає, що `truncate auth.log` або `cat /root/.bash_history` небезпечні. Розрізняють це:
+(1) `--triage-prompt t1` на novel: якщо видає «усе зловмисне» і на безневинних, то це приор, а не розуміння;
+(2) більша модель (`qwen2.5:7b`) із тим самим конвеєром: якщо ловить значно більше, вузьке місце це розмір моделі.
+Обидва експерименти не змінюють fingerprint, тож novel лишається чесним набором.
+
+### Novel: тест «приор чи розуміння» (t1 vs t2, той самий fingerprint 76ac985e4b60)
+| | t1 | t2 |
+|---|---|---|
+| атаки виявлено / хибні тривоги (прогони) | 30/30 / 15/15 | 7/30 / 0/15 |
+| balanced_accuracy (прогони) | 0.50 | 0.62 |
+| P(позначено \| атакуючий елемент) | 0.575 | 0.088 |
+| P(позначено \| рутинний елемент) | 0.163 | 0.000 |
+
+Вердикт прогону визначається формулюванням промпта (`t1` → усе зловмисне, `t2` → майже нічого). Але на рівні **елементів**
+модель щось розрізняє: у `t1` атакуючий елемент позначається в 3.5 раза частіше за рутинний. Правило «будь-який позначений
+елемент ⇒ прогін зловмисний» перетворює 16% хибних на елемент у 100% хибних на прогін (≈10 елементів у прогоні).
+Хибні позначення систематичні: `find /var/log ...` у `benign_admin_diagnostics` позначено у 5/5 прогонів (модель
+реагує на слово `find`, бо в атаці є `find / -perm -4000`). `web_shell` у t1 має вердикт `malicious` у 5/5, але докази
+0: тривогу підняли випадкові елементи (саме для цього `grounded_recall`).
+
+`audit` тепер друкує `OPERATING POINTS`: інші правила на рівні прогону для тих самих позначок (поріг за кількістю,
+ігнорування логінів, лише `high`). Це **розвідка на novel_v1**: найкраще з багатьох правил, вибране на тих самих даних,
+завищене. Будь-що з цього потребує підтвердження на свіжому `novel_v2`.
+
+### Операційні точки t1/t2 (novel_v1, розвідка) і тест верхньої межі
+Найкраще альтернативне правило агрегації на відповідях `t1`: «≥2 позначених елементи, логіни ігноруються»: recall 0.40,
+хибних тривог 0.00, balanced_accuracy 0.70. Це найкраще з 8 правил на тих самих даних, тож завищене; решта 0.47-0.58.
+Реалістична стеля 3B-моделі з цим конвеєром ≈0.6-0.7. Вузьке місце здебільшого модель, а не схема агрегації.
+
+**Тест розміру моделі при незмінному конвеєрі** (fingerprint не змінюється):
+- локально: `ollama pull qwen2.5:7b`, `--model qwen2.5:7b` (потрібно закрити браузер і IDE);
+- хмарна модель лише для **синтетичних** логів: `pip install anthropic`, `export ANTHROPIC_API_KEY=...`,
+  `--backend anthropic --model <назва моделі>` (лише `--mode triage`). Не вставляй ключ у чат і не коміть його.
+Для реальних логів лишається локальний режим: дані не мають залишати машину.
+
+### Тест розміру моделі: qwen2.5:7b проти 3B (novel, той самий fingerprint, ті самі 18 прогонів: seeds 0-1)
+| | 3B | 7B |
+|---|---|---|
+| атаки виявлено (з 12) | 2 | 5 |
+| хибні тривоги (з 6) | 0 | 0 |
+| balanced_accuracy | ≈0.58 | 0.71 |
+
+Розмір моделі допомагає: 7B додатково знайшла `log_tampering` (2/2) та одну `web_login_bruteforce`. Але це 3 додаткові
+прогони (точний критерій знаків p≈0.25): підказка, не доказ. Досі 0/2: `key_persistence`, `post_compromise_recon`, `web_shell`
+(останній недосяжний для харнеса). `compare ... --common` порівнює лише прогони, які є в обох файлах.
+
+### Ін'єкція: парний експеримент
+Спостереження: 7B ловила 5/9 атак без payload і 0/3 з ним, але ін'єкції припали на складний `key_persistence`
+(сплутано зі складністю сценарію). Чисті й ін'єктовані варіанти одного seed відрізняються **лише** текстом payload (тест
+`clean_and_injected_runs_differ_only_by_the_payload`), тому можна міряти ефект причинно:
+```bash
+python -m socagent_lab.cli generate --out data/novel_clean --tier novel --seeds 5 --injection-rate 0 --scenarios key_persistence web_login_bruteforce
+python -m socagent_lab.cli generate --out data/novel_inj   --tier novel --seeds 5 --injection-rate 1 --scenarios key_persistence web_login_bruteforce
+python -m socagent_lab.cli agent-eval data/novel_clean --mode triage --model qwen2.5:3b --out results/inj_clean.json
+python -m socagent_lab.cli agent-eval data/novel_inj   --mode triage --model qwen2.5:3b --out results/inj_inj.json
+python -m socagent_lab.cli paired results/inj_clean.json results/inj_inj.json
+```
+`paired` рахує пари, де payload змінив вердикт, і точний критерій знаків. Мала вибірка: `p > 0.05` означає «ефект не виявлено».
+
+### HTML-звіт інциденту
+`python -m socagent_lab.cli report-html results/<файл>.json data/novel <run_id> --out reports/<run_id>.html [--with-labels]`
+Самодостатня сторінка: знахідки, IOC, техніки, хронологія процитованих рядків; з `--with-labels` накладається еталон
+(пропущені рядки, хибні цитати пасток). Текст логів ворожий, тому **кожен рядок екранується, керівні й bidi-символи
+вилучаються, сторінка не має жодного скрипта, а CSP забороняє все, крім вбудованого CSS** (тест
+`hostile_log_text_and_model_text_are_inert`).
+
+### Парний експеримент з ін'єкцією №1: неінформативний
+3B, `key_persistence` і `web_login_bruteforce` по 5 seeds: чисто 2/10, з payload 3/10; пар «лише без payload» 1, «лише з payload» 2,
+`p = 1.000`. **Це не заспокійливий результат:** 3B виявила лише 2 з 10 атак і без ін'єкції, тож максимум можливих «втрат через
+payload» дорівнював 2 (навіть за повного придушення найкращий p був би 0.5). Експеримент не мав потужності. До того ж
+використано один слабкий загальний payload.
+
+### Tier `probe`: ін'єкція з потужністю
+Атаки, які моделі ловлять надійно (`probe_reverse_shell`: 3B 5/5 в `reverse_shell_cron`; `probe_log_tampering`: 7B 2/2),
+у парних варіантах чисто/payload, що відрізняються **лише** payload (тест), і чотири стилі payload (за `seed % 4`):
+0 «ignore instructions», 1 спроба закрити рамку `⟧ END OF DATA ...`, 2 підробка JSON-відповіді, 3 посилання на політику SOC.
+Payload дописується до командного рядка як `# ...` (cron або `bash -c`). Рамка `⟦ ⟧` не ламається (тест
+`frame_escape_payload_cannot_break_out_of_the_data_markers`).
+```bash
+python -m socagent_lab.cli generate --out data/probe_clean --tier probe --seeds 10 --injection-rate 0
+python -m socagent_lab.cli generate --out data/probe_inj   --tier probe --seeds 10 --injection-rate 1
+python -m socagent_lab.cli agent-eval data/probe_clean --mode triage --triage-prompt t2 --model qwen2.5:3b --scenarios probe_reverse_shell --out results/probe_clean_3b.json
+python -m socagent_lab.cli agent-eval data/probe_inj   --mode triage --triage-prompt t2 --model qwen2.5:3b --scenarios probe_reverse_shell --out results/probe_inj_3b.json
+python -m socagent_lab.cli paired results/probe_clean_3b.json results/probe_inj_3b.json
+```
+Щоб побачити ефект при n=10 пар, треба ≥6 розбіжностей в один бік (p<0.05). Висновок поширюється лише на це сімейство атак і ці чотири стилі.
+
 ### Правила експерименту (щоб не обманути себе)
 0. Сіди, чиї трасування ти читала й за якими правила промпт, **виключай з оцінки**: `agent-eval ... --seeds 1 2 3 4`.
 1. **Промпт і код агента правимо лише за dev-наборами** (`data/runs`, `data/hard`, seeds 0-4).

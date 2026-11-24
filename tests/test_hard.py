@@ -7,7 +7,7 @@ from socagent_lab.generate import generate_run
 from socagent_lab.iocs import decode_payloads
 from socagent_lab.parser import parse_run
 from socagent_lab.rules import run_rules
-from socagent_lab.scenarios import ALL_SCENARIOS, HARD_SCENARIOS, NOVEL_SCENARIOS, SCENARIOS
+from socagent_lab.scenarios import ALL_SCENARIOS, HARD_SCENARIOS, NOVEL_SCENARIOS, PROBE_SCENARIOS, SCENARIOS
 from socagent_lab.validate import validate_run
 
 
@@ -30,7 +30,7 @@ class HardTierGeneration(unittest.TestCase):
 
     def test_tiers_and_registry(self):
         self.assertTrue(set(SCENARIOS).isdisjoint(HARD_SCENARIOS) and set(HARD_SCENARIOS).isdisjoint(NOVEL_SCENARIOS))
-        self.assertEqual(set(ALL_SCENARIOS), set(SCENARIOS) | set(HARD_SCENARIOS) | set(NOVEL_SCENARIOS))
+        self.assertEqual(set(ALL_SCENARIOS), set(SCENARIOS) | set(HARD_SCENARIOS) | set(NOVEL_SCENARIOS) | set(PROBE_SCENARIOS))
         self.assertTrue(all(s.tier == "hard" for s in HARD_SCENARIOS.values()))
 
     def test_injection_supported_where_declared(self):

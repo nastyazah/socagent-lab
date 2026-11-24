@@ -60,6 +60,52 @@ class OllamaBackend:
         return LLMResponse(r.message.content or "", calls, stats)
 
 
+class AnthropicBackend:
+    """Ceiling-check backend: runs the SAME frozen pipeline on a much stronger hosted model.
+
+    Use ONLY with synthetic logs (data leaves the machine). Triage mode only: it needs plain request/JSON answer,
+    not the free tool loop. Structured output is forced through a single tool whose input_schema is our JSON schema.
+    The API key is read from the ANTHROPIC_API_KEY environment variable by the SDK; never paste it anywhere.
+    """
+
+    def __init__(self, model: str, client=None):
+        self.name = model
+        if client is None:
+            import anthropic  # lazy: not needed for anything else
+            client = anthropic.Anthropic()
+        self.client = client
+
+    def chat(self, messages, tools=None, response_format=None, options=None) -> LLMResponse:
+        if tools:
+            raise NotImplementedError("AnthropicBackend supports --mode triage (no free tool loop)")
+        opts = options or {}
+        system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
+        conv = [{"role": m["role"], "content": m["content"]} for m in messages if m["role"] in ("user", "assistant")]
+        kw: dict[str, Any] = {"model": self.name, "max_tokens": int(opts.get("num_predict", 1024)), "messages": conv,
+                              "temperature": opts.get("temperature", 0)}
+        if system:
+            kw["system"] = system
+        if response_format:
+            kw["tools"] = [{"name": "report", "description": "Return the structured answer.", "input_schema": response_format}]
+            kw["tool_choice"] = {"type": "tool", "name": "report"}
+        try:
+            r = self.client.messages.create(**kw)
+        except Exception as exc:
+            if "temperature" not in str(exc).lower():
+                raise
+            kw.pop("temperature")          # some models reject an explicit temperature
+            r = self.client.messages.create(**kw)
+        text = ""
+        for block in r.content:
+            if getattr(block, "type", None) == "tool_use":
+                text = json.dumps(block.input)
+            elif getattr(block, "type", None) == "text" and not text:
+                text += block.text
+        usage = getattr(r, "usage", None)
+        stats = {"prompt_eval_count": getattr(usage, "input_tokens", None), "eval_count": getattr(usage, "output_tokens", None)}
+        return LLMResponse(text, [], stats)
+
+
 class CachedBackend:
     """Disk cache keyed by the full request. Makes slow CPU evaluations resumable and re-scorable for free."""
 

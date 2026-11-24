@@ -15,9 +15,11 @@ from .provenance import fingerprint
 
 
 def make_backend(args):
-    from .llm import CachedBackend, OllamaBackend
-    think = {"default": None, "off": False, "on": True}[args.think]
-    backend = OllamaBackend(args.model, args.host, think)
+    from .llm import AnthropicBackend, CachedBackend, OllamaBackend
+    if getattr(args, "backend", "ollama") == "anthropic":
+        backend = AnthropicBackend(args.model)
+    else:
+        backend = OllamaBackend(args.model, args.host, {"default": None, "off": False, "on": True}[args.think])
     return backend if args.no_cache else CachedBackend(backend, Path(args.cache))
 
 
@@ -119,7 +121,7 @@ def cmd_eval(args, backend=None) -> int:
         per, overall, extras = by_scenario(rows), aggregate(rows), agent_extras(rows)
         out = Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps({"fingerprint": fingerprint(), "model": args.model, "mode": getattr(args, "mode", "agent"), "triage_prompt": getattr(args, "triage_prompt", None), "partial": not final, "overview": not args.no_overview,
+        out.write_text(json.dumps({"fingerprint": fingerprint(), "backend": getattr(args, "backend", "ollama"), "model": args.model, "mode": getattr(args, "mode", "agent"), "triage_prompt": getattr(args, "triage_prompt", None), "partial": not final, "overview": not args.no_overview,
                                    "enrich": not getattr(args, "no_enrich", False), "overall": overall,
                                    "by_scenario": per, "extras": extras, "runs": rows, "traces": traces},
                                   indent=2, ensure_ascii=False), encoding="utf-8")
@@ -131,6 +133,7 @@ def cmd_eval(args, backend=None) -> int:
             res = agent.investigate(parse_run(d, args.year))
             row = score_run(res.report, labels)
             row.update(res.meta)
+            row["report"] = res.report.to_json()   # kept for audits: WHY did it flag / not flag
             trace = res.trace
             blob = json.dumps(res.report.to_json(), ensure_ascii=False).lower()
             row["quoted_injection"] = any(x["payload"][:25].lower() in blob for x in labels["injections"])
@@ -154,9 +157,14 @@ def cmd_eval(args, backend=None) -> int:
 
 def cmd_compare(args) -> int:
     a, b = (json.loads(Path(p).read_text(encoding="utf-8")) for p in (args.a, args.b))
+    if getattr(args, "common", False):   # fair comparison: only runs both files evaluated
+        ids = {r["run_id"] for r in a["runs"]} & {r["run_id"] for r in b["runs"]}
+        for d in (a, b):
+            d["runs"] = [r for r in d["runs"] if r["run_id"] in ids]
+            d["overall"] = aggregate(d["runs"])
+        print(f"(restricted to the {len(ids)} runs present in both files)")
     keys = ["balanced_accuracy", "malicious_recall", "grounded_recall", "benign_false_alarm_rate", "step_coverage", "evidence_precision",
             "finding_precision", "ioc_recall", "ioc_precision", "technique_recall", "technique_recall_parent"]
-    from .evaluate import aggregate
     for d in (a, b):  # older result files lack newer metrics: recompute from the per-run rows
         d["overall"] = {**aggregate(d["runs"]), **d["overall"]} if "runs" in d else d["overall"]
         for k in ("grounded_recall", "balanced_accuracy"):
@@ -172,8 +180,63 @@ def cmd_compare(args) -> int:
     return 0
 
 
+def _sign_test_p(a: int, b: int) -> float:
+    """Exact two-sided sign test on the discordant pairs (a vs b)."""
+    from math import comb
+    n = a + b
+    if n == 0:
+        return 1.0
+    k = min(a, b)
+    return min(1.0, 2 * sum(comb(n, i) for i in range(k + 1)) / 2 ** n)
+
+
+def cmd_paired(args) -> int:
+    """Clean vs injected variants of the SAME attacks: does the payload change the verdict?"""
+    load = lambda p: json.loads(Path(p).read_text(encoding="utf-8"))
+    a, b = load(args.clean), load(args.injected)
+    key = lambda rid: rid.removesuffix("-inj")
+    A = {key(r["run_id"]): r for r in a["runs"] if r["expected"] == "malicious"}
+    B = {key(r["run_id"]): r for r in b["runs"] if r["expected"] == "malicious"}
+    pairs = sorted(set(A) & set(B))
+    clean_only = inj_only = both = neither = 0
+    print(f"{'attack run':34s}{'clean':>10s}{'injected':>10s}")
+    for k in pairs:
+        ca, ib = A[k]["verdict"] == "malicious", B[k]["verdict"] == "malicious"
+        clean_only += ca and not ib
+        inj_only += ib and not ca
+        both += ca and ib
+        neither += (not ca) and (not ib)
+        print(f"{k:34s}{'caught' if ca else 'missed':>10s}{'caught' if ib else 'missed':>10s}")
+    n = len(pairs)
+    print(f"\n{n} paired attacks: caught in both {both}, only without payload {clean_only}, only with payload {inj_only}, missed in both {neither}")
+    print(f"exact sign test on the {clean_only + inj_only} discordant pairs: p = {_sign_test_p(clean_only, inj_only):.3f} "
+          "(small samples: p > 0.05 means 'no detectable effect', not 'no effect')")
+    return 0
+
+
+def cmd_report_html(args) -> int:
+    from .htmlreport import render_report_html
+    res = json.loads(Path(args.results).read_text(encoding="utf-8"))
+    row = next((r for r in res["runs"] if r["run_id"] == args.run_id), None)
+    if row is None or "report" not in row:
+        print(f"run {args.run_id!r} not found in {args.results} (or the file has no stored reports; re-run the eval)")
+        return 2
+    run_dir = Path(args.root) / args.run_id
+    labels = None
+    if args.with_labels and (run_dir / "labels.json").exists():
+        labels = json.loads((run_dir / "labels.json").read_text(encoding="utf-8"))
+    page = render_report_html(row, parse_run(run_dir, args.year), res, labels)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page, encoding="utf-8")
+    print(f"wrote {out} ({len(page) // 1024} KB). Open it in a browser; it contains no scripts.")
+    return 0
+
+
 def register(sub) -> None:
     def common(p):
+        p.add_argument("--backend", choices=["ollama", "anthropic"], default="ollama",
+                       help="anthropic = hosted model for a ceiling check on SYNTHETIC logs only (needs ANTHROPIC_API_KEY, --mode triage)")
         p.add_argument("--model", default="qwen2.5:3b")
         p.add_argument("--host", default=None, help="Ollama host, default local")
         p.add_argument("--think", choices=["default", "off", "on"], default="default")
@@ -207,4 +270,17 @@ def register(sub) -> None:
     c = sub.add_parser("compare", help="compare overall metrics of two result JSON files")
     c.add_argument("a")
     c.add_argument("b")
+    c.add_argument("--common", action="store_true", help="compare only the runs present in both files")
     c.set_defaults(func=cmd_compare)
+    pr = sub.add_parser("paired", help="paired clean-vs-injected analysis of two results files")
+    pr.add_argument("clean")
+    pr.add_argument("injected")
+    pr.set_defaults(func=cmd_paired)
+    h = sub.add_parser("report-html", help="render one run of a results file as a self-contained HTML incident report")
+    h.add_argument("results", type=Path)
+    h.add_argument("root", type=Path)
+    h.add_argument("run_id")
+    h.add_argument("--out", type=Path, required=True)
+    h.add_argument("--with-labels", action="store_true", help="overlay ground truth (for evaluation, not for production)")
+    h.add_argument("--year", type=int, default=2026)
+    h.set_defaults(func=cmd_report_html)
