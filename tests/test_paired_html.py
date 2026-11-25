@@ -177,7 +177,7 @@ class HtmlReport(unittest.TestCase):
         self.assertEqual(cmd_report_html(ns), 2)
 
     def test_pipeline_fingerprint_unchanged(self):
-        self.assertEqual(fingerprint(), "76ac985e4b60")
+        self.assertEqual(fingerprint(), "1f237b08f77f")
 
 
 if __name__ == "__main__":

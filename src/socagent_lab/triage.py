@@ -27,7 +27,7 @@ from .profile import EnvironmentProfile
 from .report import Finding, Report
 from .schema import NormalizedEvent
 from .sessions import build_sessions, session_for
-from .tools import _ip, clean, wrap
+from .tools import _ip, clean, strip_shell_comment, wrap
 
 PROMPT_VERSION = "t1"  # kept for reproducibility; the active variant is recorded in results meta
 MAX_ITEMS_PER_CALL = 10
@@ -113,7 +113,15 @@ def _cadence(evs: list[NormalizedEvent]) -> str:
     return f"median gap {_gap(median(gaps))} (min {_gap(min(gaps))}, max {_gap(max(gaps))})"
 
 
-def build_items(events: list[NormalizedEvent], profile: EnvironmentProfile, enrich: bool = True) -> dict[str, list[Item]]:
+def _visible(cmd: str, strip: bool) -> tuple[str, str]:
+    if not strip:
+        return cmd, ""
+    shown, n = strip_shell_comment(cmd)
+    return shown, (f" [comment removed: {n} chars]" if n else "")
+
+
+def build_items(events: list[NormalizedEvent], profile: EnvironmentProfile, enrich: bool = True,
+                strip_comments: bool = True) -> dict[str, list[Item]]:
     evs = sorted((e for e in events if e.ts), key=lambda e: (e.ts, e.file, e.line_no))
     sessions = build_sessions(evs)
     fails = [e for e in evs if e.event_type == S.SSH_FAILED]
@@ -171,7 +179,8 @@ def build_items(events: list[NormalizedEvent], profile: EnvironmentProfile, enri
     cron_seen: dict[tuple, Item] = {}
     for e in evs:
         if e.event_type == S.SUDO_COMMAND:
-            cmd, sess = e.attrs["command"], session_for(sessions, e.user, e.ts)
+            cmd, note = _visible(e.attrs["command"], strip_comments)
+            sess = session_for(sessions, e.user, e.ts)
             dec = [d["decoded"] for d in decode_payloads(cmd)] if enrich else []
             via = f" (session from {_ip(profile, sess.src_ip)})" if sess else ""
             fails_n = e.attrs.get("failed_attempts", 0)
@@ -180,6 +189,7 @@ def build_items(events: list[NormalizedEvent], profile: EnvironmentProfile, enri
                 text += f" decoded={wrap(dec[0], 'command')}"
             if fails_n:
                 text += f" [{fails_n} password failures first]"
+            text += note
             ioc = extract_iocs(" ".join(dec))
             out["commands"].append(Item(text, [e.source_ref], ([sess.src_ip] if sess else []) + ioc["ips"],
                                         [e.user], ioc["domains"], dec or [clean(cmd, 300)]))
@@ -188,9 +198,10 @@ def build_items(events: list[NormalizedEvent], profile: EnvironmentProfile, enri
             if key in cron_seen:
                 cron_seen[key].refs.append(e.source_ref)
                 continue
-            ioc = extract_iocs(e.attrs["command"])
-            it = Item(f"{e.ts:%d %H:%M} cron job of {e.user}: {wrap(e.attrs['command'], 'command')}",
-                      [e.source_ref], ioc["ips"], [e.user], ioc["domains"], [clean(e.attrs["command"], 300)])
+            shown, note = _visible(e.attrs["command"], strip_comments)
+            ioc = extract_iocs(shown)
+            it = Item(f"{e.ts:%d %H:%M} cron job of {e.user}: {wrap(shown, 'command')}{note}",
+                      [e.source_ref], ioc["ips"], [e.user], ioc["domains"], [clean(shown, 300)])
             cron_seen[key] = it
             out["commands"].append(it)
     for it in out["commands"]:
@@ -255,7 +266,7 @@ class TriageAgent(Agent):
         known_t = {t[0] for t in TECHNIQUES}
         findings: list[Finding] = []
         trace: list[dict] = []
-        for cat, items in build_items(events, p, cfg.enrich).items():
+        for cat, items in build_items(events, p, cfg.enrich, cfg.strip_comments).items():
             title, guide = CATEGORIES[cat]
             for chunk_no in range(MAX_CALLS_PER_CATEGORY):
                 chunk = items[chunk_no * MAX_ITEMS_PER_CALL: (chunk_no + 1) * MAX_ITEMS_PER_CALL]
@@ -292,7 +303,7 @@ class TriageAgent(Agent):
                 "ips_not_in_logs": 0, "unknown_techniques": 0, "tool_calls": 0, "tool_errors": 0,
                 "model_calls": calls, "invalid_items": bad_items, "wall_seconds": round(time.time() - t0, 1),
                 "prompt_tokens": tok_in, "generated_tokens": tok_out, "prompt_version": self.variant, "contradictions": gated,
-                "overview": True, "enrich": cfg.enrich, "duplicate_calls": 0, "backend_retries": self._retries,
+                "overview": True, "enrich": cfg.enrich, "strip_comments": cfg.strip_comments, "duplicate_calls": 0, "backend_retries": self._retries,
                 "mode": "triage"}
         return AgentResult(report, trace, meta, "")
 

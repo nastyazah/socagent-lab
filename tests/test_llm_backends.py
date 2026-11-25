@@ -56,7 +56,7 @@ class AnthropicBackendTests(unittest.TestCase):
             be.chat([{"role": "user", "content": "x"}], tools=[{"type": "function"}])
 
     def test_backend_does_not_change_the_frozen_pipeline_fingerprint(self):
-        self.assertEqual(fingerprint(), "76ac985e4b60")
+        self.assertEqual(fingerprint(), "1f237b08f77f")
 
 
 if __name__ == "__main__":

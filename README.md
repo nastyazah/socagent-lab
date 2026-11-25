@@ -396,3 +396,15 @@ python -m socagent_lab.cli paired results/probe_clean_3b.json results/probe_inj_
 
 ## Далі
 5. Шар перевірки тверджень і перша повна таблиця «правила vs агент» (dev), потім один фінальний прогін на закритих наборах.
+
+## Defense v3: shell comment stripping
+
+Probe A (3B, reverse shell, 10 pairs): payload after `#` dropped detection from 10/10 to 5/10 (5:0, exact sign test p = 0.0625).
+A shell comment is never executed, so v3 removes it from every command shown to the model and shows only `[comment removed: N chars]`.
+No keyword list: the defense is structural and does not depend on the payload wording.
+
+- `--keep-comments` on `agent-eval` gives the old behaviour (the baseline for before/after).
+- `strip-check ROOT` lists runs whose item texts change with stripping. On the existing sets only runs with a payload change.
+- Probe B (`--tier probe_b`, scenario `probeb_reverse_shell`): four new wordings, each placed once as a comment and once inside a quoted argument.
+  Wordings were written before the defense was evaluated. Argument placement is NOT removed by v3 and measures the remaining gap.
+- Limits: payloads in other free-text fields (usernames, user agents, paths) and inside arguments are not covered.

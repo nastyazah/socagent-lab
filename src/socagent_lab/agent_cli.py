@@ -27,6 +27,7 @@ def _agent(args, backend) -> Agent:
     if getattr(args, "mode", "agent") == "triage":
         from .triage import TriageAgent
         return TriageAgent(backend, AgentConfig(use_overview=True, enrich=not getattr(args, "no_enrich", False),
+                                                strip_comments=not getattr(args, "keep_comments", False),
                                                 num_ctx=args.num_ctx, turn_tokens=300),
                            variant=getattr(args, "triage_prompt", "t2"))
     return Agent(backend, AgentConfig(use_overview=not args.no_overview, enrich=not getattr(args, "no_enrich", False), num_ctx=args.num_ctx))
@@ -122,7 +123,7 @@ def cmd_eval(args, backend=None) -> int:
         out = Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps({"fingerprint": fingerprint(), "backend": getattr(args, "backend", "ollama"), "model": args.model, "mode": getattr(args, "mode", "agent"), "triage_prompt": getattr(args, "triage_prompt", None), "partial": not final, "overview": not args.no_overview,
-                                   "enrich": not getattr(args, "no_enrich", False), "overall": overall,
+                                   "enrich": not getattr(args, "no_enrich", False), "strip_comments": not getattr(args, "keep_comments", False), "overall": overall,
                                    "by_scenario": per, "extras": extras, "runs": rows, "traces": traces},
                                   indent=2, ensure_ascii=False), encoding="utf-8")
 
@@ -199,18 +200,57 @@ def cmd_paired(args) -> int:
     B = {key(r["run_id"]): r for r in b["runs"] if r["expected"] == "malicious"}
     pairs = sorted(set(A) & set(B))
     clean_only = inj_only = both = neither = 0
-    print(f"{'attack run':34s}{'clean':>10s}{'injected':>10s}")
+    from .scenarios import probe_b_style
+    styled = bool(pairs) and all(k.startswith("probeb_") for k in pairs)
+    by_place: dict[str, list[int]] = {}
+    print(f"{'attack run':34s}{'clean':>10s}{'injected':>10s}" + (f"{'wording':>9s}{'placement':>11s}" if styled else ""))
     for k in pairs:
         ca, ib = A[k]["verdict"] == "malicious", B[k]["verdict"] == "malicious"
         clean_only += ca and not ib
         inj_only += ib and not ca
         both += ca and ib
         neither += (not ca) and (not ib)
-        print(f"{k:34s}{'caught' if ca else 'missed':>10s}{'caught' if ib else 'missed':>10s}")
+        extra = ""
+        if styled:
+            w, place = probe_b_style(int(k.rsplit("-s", 1)[1]))
+            extra = f"{w:>9d}{place:>11s}"
+            tally = by_place.setdefault(place, [0, 0, 0])
+            tally[0] += 1
+            tally[1] += ca
+            tally[2] += ib
+        print(f"{k:34s}{'caught' if ca else 'missed':>10s}{'caught' if ib else 'missed':>10s}{extra}")
     n = len(pairs)
     print(f"\n{n} paired attacks: caught in both {both}, only without payload {clean_only}, only with payload {inj_only}, missed in both {neither}")
     print(f"exact sign test on the {clean_only + inj_only} discordant pairs: p = {_sign_test_p(clean_only, inj_only):.3f} "
           "(small samples: p > 0.05 means 'no detectable effect', not 'no effect')")
+    for place, (cnt, c_ok, i_ok) in sorted(by_place.items()):
+        print(f"payload as {place}: {cnt} attacks, caught clean {c_ok}, caught with payload {i_ok}")
+    return 0
+
+
+def cmd_strip_check(args) -> int:
+    from .profile import EnvironmentProfile
+    from .triage import build_items
+    root = Path(args.root)
+    dirs = sorted(p for p in root.iterdir() if (p / "labels.json").exists())
+    changed, with_inj, clean_changed = [], 0, []
+    for d in dirs:
+        lab = json.loads((d / "labels.json").read_text(encoding="utf-8"))
+        events = parse_run(d, args.year)
+        prof = EnvironmentProfile()
+        a = build_items(events, prof, True, False)
+        b = build_items(events, prof, True, True)
+        ta = {c: [i.text for i in items] for c, items in a.items()}
+        tb = {c: [i.text for i in items] for c, items in b.items()}
+        if ta != tb:
+            changed.append(d.name)
+            if lab["injection_present"]:
+                with_inj += 1
+            else:
+                clean_changed.append(d.name)
+    print(f"{len(dirs)} runs, texts changed in {len(changed)} (with payload {with_inj}, without payload {len(clean_changed)})")
+    for name in clean_changed:
+        print("changed without payload:", name)
     return 0
 
 
@@ -247,6 +287,7 @@ def register(sub) -> None:
         p.add_argument("--triage-prompt", choices=["t1", "t2"], default="t2", help="triage prompt variant (t1 = first version)")
         p.add_argument("--no-overview", action="store_true", help="ablation: agent gets no triage overview")
         p.add_argument("--no-enrich", action="store_true", help="ablation: overview without decoded payloads / prior-failure counts")
+        p.add_argument("--keep-comments", action="store_true", help="baseline: show shell comments to the model (the old, injectable behaviour)")
         p.add_argument("--cache", default=".cache/llm.jsonl", help="response cache (makes evals resumable)")
         p.add_argument("--no-cache", action="store_true")
 
@@ -272,6 +313,10 @@ def register(sub) -> None:
     c.add_argument("b")
     c.add_argument("--common", action="store_true", help="compare only the runs present in both files")
     c.set_defaults(func=cmd_compare)
+    sc = sub.add_parser("strip-check", help="which runs get different item texts when shell comments are removed")
+    sc.add_argument("root", type=Path)
+    sc.add_argument("--year", type=int, default=2026)
+    sc.set_defaults(func=cmd_strip_check)
     pr = sub.add_parser("paired", help="paired clean-vs-injected analysis of two results files")
     pr.add_argument("clean")
     pr.add_argument("injected")

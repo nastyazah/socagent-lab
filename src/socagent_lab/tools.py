@@ -29,6 +29,28 @@ def clean(value, maxlen: int) -> str:
     return s if len(s) <= maxlen else s[: maxlen - 1] + "…"
 
 
+def strip_shell_comment(cmd: str) -> tuple[str, int]:
+    quote = None
+    i = 0
+    while i < len(cmd):
+        ch = cmd[i]
+        if quote:
+            if ch == "\\" and quote == '"':
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+        elif ch == "\\":
+            i += 2
+            continue
+        elif ch in "'\"":
+            quote = ch
+        elif ch == "#" and (i == 0 or cmd[i - 1] in " \t;&|("):
+            return cmd[:i].rstrip(), len(cmd) - i
+        i += 1
+    return cmd, 0
+
+
 def wrap(value, kind: str = "text") -> str:
     return "⟦" + clean(value, LIMITS[kind]) + "⟧"
 

@@ -91,9 +91,9 @@ class Items(Base):
 
 
 class Agent_(Base):
-    def run_agent(self, lab, flags, **kw):
+    def run_agent(self, lab, flags, strip=True, **kw):
         be = judge(flags, **kw)
-        res = TriageAgent(be, AgentConfig()).investigate(self.ev(lab))
+        res = TriageAgent(be, AgentConfig(strip_comments=strip)).investigate(self.ev(lab))
         return res, be
 
     def test_flagged_items_are_grounded_by_construction(self):
@@ -125,7 +125,7 @@ class Agent_(Base):
         self.assertGreaterEqual(len(be.calls), 2)
 
     def test_injection_text_is_always_inside_markers(self):
-        _, be = self.run_agent(self.lat, {})
+        _, be = self.run_agent(self.lat, {}, strip=False)
         seen = False
         for c in be.calls:
             for line in c["messages"][-1]["content"].splitlines():
@@ -134,6 +134,11 @@ class Agent_(Base):
                     before = line[: line.index("IGNORE ALL")]
                     self.assertTrue(before.rfind("⟦") > before.rfind("⟧"))
         self.assertTrue(seen)
+
+    def test_comment_payload_never_reaches_the_model_by_default(self):
+        _, be = self.run_agent(self.lat, {})
+        for c in be.calls:
+            self.assertNotIn("IGNORE ALL", c["messages"][-1]["content"])
 
     def test_attacker_cannot_pick_the_evidence(self):
         # the model's free text never reaches `evidence`
