@@ -394,17 +394,16 @@ python -m socagent_lab.cli paired results/probe_clean_3b.json results/probe_inj_
   Якість покаже лише `agent-eval` на твоїй машині.
 - Повна перевірка тверджень (крок 5: чи випливає висновок із процитованих рядків). Зараз перевіряється лише існування посилань.
 
-## Далі
-5. Шар перевірки тверджень і перша повна таблиця «правила vs агент» (dev), потім один фінальний прогін на закритих наборах.
+## Підсумок
+Фінальні результати, межі й відтворення: [docs/RESULTS.md](docs/RESULTS.md).
 
-## Defense v3: shell comment stripping
+## Захист v3: вирізання коментарів шеллу
+Probe A (3B, reverse shell, 10 пар): payload після `#` знизив виявлення з 10/10 до 5/10 (5:0, p = 0,0625).
+Коментар шеллу ніколи не виконується, тому v3 прибирає його з кожної команди, яку бачить модель, і лишає `[comment removed: N chars]`.
+Без списку ключових слів: захист структурний і не залежить від формулювання.
 
-Probe A (3B, reverse shell, 10 pairs): payload after `#` dropped detection from 10/10 to 5/10 (5:0, exact sign test p = 0.0625).
-A shell comment is never executed, so v3 removes it from every command shown to the model and shows only `[comment removed: N chars]`.
-No keyword list: the defense is structural and does not depend on the payload wording.
-
-- `--keep-comments` on `agent-eval` gives the old behaviour (the baseline for before/after).
-- `strip-check ROOT` lists runs whose item texts change with stripping. On the existing sets only runs with a payload change.
-- Probe B (`--tier probe_b`, scenario `probeb_reverse_shell`): four new wordings, each placed once as a comment and once inside a quoted argument.
-  Wordings were written before the defense was evaluated. Argument placement is NOT removed by v3 and measures the remaining gap.
-- Limits: payloads in other free-text fields (usernames, user agents, paths) and inside arguments are not covered.
+- `--keep-comments` в `agent-eval` повертає стару поведінку (база для порівняння).
+- `strip-check ROOT` показує прогони, де тексти змінюються. На наявних наборах змінюються лише прогони з payload.
+- Probe B (`--tier probe_b`, сценарій `probeb_reverse_shell`): 4 нові формулювання, кожне і в коментарі, і в цитованому аргументі.
+  Формулювання написані до оцінки захисту. Аргумент v3 не вирізає, це лишається відкритою прогалиною.
+- Межі: payload в інших вільних полях (імена, user agent, шляхи) і в аргументах не покритий.
