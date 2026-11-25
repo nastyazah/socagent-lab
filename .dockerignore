@@ -1,0 +1,10 @@
+.git/
+.venv/
+.idea/
+.cache/
+data/
+results/
+reports/
+__pycache__/
+*.pyc
+*.egg-info/

@@ -39,10 +39,15 @@ class LLMBackend(Protocol):
 
 
 class OllamaBackend:
-    def __init__(self, model: str, host: str | None = None, think: bool | None = None):
+    def __init__(self, model: str, host: str | None = None, think: bool | None = None, timeout: float | None = None):
         from ollama import Client  # lazy: the rest of the project needs no LLM dependency
         self.name = model
-        self.client = Client(host=host) if host else Client()
+        kw: dict[str, Any] = {}
+        if host:
+            kw["host"] = host
+        if timeout:
+            kw["timeout"] = timeout
+        self.client = Client(**kw)
         self.think = think
 
     def chat(self, messages, tools=None, response_format=None, options=None) -> LLMResponse:

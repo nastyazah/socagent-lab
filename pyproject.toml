@@ -7,6 +7,8 @@ dependencies = []  # the lab, parser and rules are stdlib only
 
 [project.optional-dependencies]
 llm = ["ollama>=0.4"]  # only the agent needs it
+api = ["fastapi>=0.115", "uvicorn>=0.30", "python-multipart>=0.0.9"]
+dev = ["httpx>=0.27"]
 anthropic = ["anthropic"]  # optional: ceiling checks on synthetic logs with a hosted model
 
 [build-system]

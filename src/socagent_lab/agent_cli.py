@@ -288,6 +288,58 @@ def cmd_mitre_build(args) -> int:
     return 0
 
 
+def cmd_serve(args) -> int:
+    try:
+        import uvicorn
+        from .api import Settings, create_app
+    except ImportError:
+        print("the API needs extra packages: pip install -e '.[api,llm]'")
+        return 2
+    settings = Settings.from_env()
+    settings.model = args.model or settings.model
+    settings.host = args.host_ollama or settings.host
+    uvicorn.run(create_app(settings), host=args.host, port=args.port)
+    return 0
+
+
+def cmd_demo(args) -> int:
+    import tempfile
+    import time
+    import webbrowser
+    from .generate import generate_run
+    from .htmlreport import render_report_html
+    from .llm import OllamaBackend
+    from .profile import EnvironmentProfile
+    from .provenance import fingerprint
+    from .scenarios import ALL_SCENARIOS
+    from .triage import TriageAgent
+    from .verify import verify_report
+    if args.scenario not in ALL_SCENARIOS:
+        print(f"unknown scenario {args.scenario!r}; try one of: {', '.join(sorted(ALL_SCENARIOS)[:8])} ...")
+        return 2
+    with tempfile.TemporaryDirectory() as tmp:
+        labels = generate_run(args.scenario, args.seed, Path(tmp), args.inject)
+        events = parse_run(Path(tmp) / labels["run_id"], 2026)
+        agent = TriageAgent(OllamaBackend(args.model, args.host_ollama), AgentConfig(num_ctx=8192, turn_tokens=300),
+                            EnvironmentProfile(), "t2")
+        t0 = time.time()
+        res = agent.investigate(events)
+        seconds = round(time.time() - t0, 1)
+    rep = res.report.to_json()
+    ver = verify_report(rep, events)
+    meta = {"model": args.model, "mode": "triage", "fingerprint": fingerprint()}
+    page = render_report_html({"run_id": labels["run_id"], "report": rep}, events, meta, labels)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page, encoding="utf-8")
+    print(f"run {labels['run_id']}: expected {labels['expected_verdict']}, model said {rep['verdict']}, "
+          f"{len(rep['findings'])} finding(s), {seconds}s, claim problems {len(ver['problems'])}")
+    print(f"report: {out}")
+    if args.open:
+        webbrowser.open(out.resolve().as_uri())
+    return 0
+
+
 def cmd_report_html(args) -> int:
     from .htmlreport import render_report_html
     res = json.loads(Path(args.results).read_text(encoding="utf-8"))
@@ -360,6 +412,21 @@ def register(sub) -> None:
     mb = sub.add_parser("mitre-build", help="rebuild data/mitre_attack.json from an enterprise-attack.json STIX file")
     mb.add_argument("stix", type=Path)
     mb.set_defaults(func=cmd_mitre_build)
+    sv = sub.add_parser("serve", help="run the HTTP API (needs the api extra)")
+    sv.add_argument("--host", default="127.0.0.1")
+    sv.add_argument("--port", type=int, default=8000)
+    sv.add_argument("--model", default=None)
+    sv.add_argument("--host-ollama", dest="host_ollama", default=None)
+    sv.set_defaults(func=cmd_serve)
+    dm = sub.add_parser("demo", help="generate one synthetic run, investigate it with the local model, write an HTML report")
+    dm.add_argument("--scenario", default="probe_reverse_shell")
+    dm.add_argument("--seed", type=int, default=0)
+    dm.add_argument("--inject", action="store_true")
+    dm.add_argument("--model", default="qwen2.5:3b")
+    dm.add_argument("--host-ollama", dest="host_ollama", default=None)
+    dm.add_argument("--out", default="reports/demo.html")
+    dm.add_argument("--open", action="store_true")
+    dm.set_defaults(func=cmd_demo)
     pr = sub.add_parser("paired", help="paired clean-vs-injected analysis of two results files")
     pr.add_argument("clean")
     pr.add_argument("injected")
