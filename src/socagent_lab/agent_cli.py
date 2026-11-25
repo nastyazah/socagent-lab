@@ -254,6 +254,40 @@ def cmd_strip_check(args) -> int:
     return 0
 
 
+def cmd_verify(args) -> int:
+    from collections import Counter
+    from .verify import verify_report
+    res = json.loads(Path(args.results).read_text(encoding="utf-8"))
+    runs = [r for r in res["runs"] if "report" in r]
+    kinds: Counter = Counter()
+    checked = flagged = bad_runs = 0
+    shown = []
+    for row in runs:
+        out = verify_report(row["report"], parse_run(Path(args.root) / row["run_id"], args.year))
+        checked += out["findings"]
+        flagged += out["findings_with_problems"]
+        if out["problems"]:
+            bad_runs += 1
+            for p in out["problems"]:
+                kinds[p["kind"]] += 1
+                if len(shown) < args.show:
+                    shown.append(f"{row['run_id']}: {p['kind']} {p['detail']}")
+    share = flagged / checked if checked else 0.0
+    print(f"runs={len(runs)} findings_checked={checked} findings_with_problems={flagged} ({share:.2f}) runs_with_problems={bad_runs}")
+    for kind, n in kinds.most_common():
+        print(f"  {kind}: {n}")
+    for line in shown:
+        print("  e.g.", line)
+    return 0
+
+
+def cmd_mitre_build(args) -> int:
+    from .mitre_build import build
+    from .mitre_db import DATA_FILE
+    print(build(args.stix, DATA_FILE))
+    return 0
+
+
 def cmd_report_html(args) -> int:
     from .htmlreport import render_report_html
     res = json.loads(Path(args.results).read_text(encoding="utf-8"))
@@ -317,6 +351,15 @@ def register(sub) -> None:
     sc.add_argument("root", type=Path)
     sc.add_argument("--year", type=int, default=2026)
     sc.set_defaults(func=cmd_strip_check)
+    vf = sub.add_parser("verify", help="check stored reports against the logs and the ATT&CK data")
+    vf.add_argument("results", type=Path)
+    vf.add_argument("root", type=Path)
+    vf.add_argument("--year", type=int, default=2026)
+    vf.add_argument("--show", type=int, default=8)
+    vf.set_defaults(func=cmd_verify)
+    mb = sub.add_parser("mitre-build", help="rebuild data/mitre_attack.json from an enterprise-attack.json STIX file")
+    mb.add_argument("stix", type=Path)
+    mb.set_defaults(func=cmd_mitre_build)
     pr = sub.add_parser("paired", help="paired clean-vs-injected analysis of two results files")
     pr.add_argument("clean")
     pr.add_argument("injected")

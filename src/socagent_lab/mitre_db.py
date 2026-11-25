@@ -1,35 +1,82 @@
-"""Tiny local MITRE ATT&CK subset for the lookup_technique tool.
-
-IDs and names were written from memory: VERIFY at attack.mitre.org before trusting them.
-Only techniques relevant to Linux auth/web/cron logs are included on purpose (small model, short outputs).
-"""
 from __future__ import annotations
 
+import json
 import re
+from pathlib import Path
 
-TECHNIQUES = [
-    ("T1110", "Brute Force", "Credential Access", "password guessing spraying failed logins repeated attempts brute force ssh"),
-    ("T1110.001", "Brute Force: Password Guessing", "Credential Access", "guess passwords one account many passwords"),
-    ("T1110.003", "Brute Force: Password Spraying", "Credential Access", "few passwords many accounts spraying distributed sources"),
-    ("T1078", "Valid Accounts", "Initial Access / Persistence", "legitimate credentials stolen account login valid user successful login"),
-    ("T1021.004", "Remote Services: SSH", "Lateral Movement", "ssh login from internal host pivot lateral movement"),
-    ("T1059.004", "Command and Scripting Interpreter: Unix Shell", "Execution", "bash sh shell command execution pipe to sh"),
-    ("T1027", "Obfuscated Files or Information", "Defense Evasion", "base64 hex encoded obfuscated printf decode payload"),
-    ("T1053.003", "Scheduled Task/Job: Cron", "Persistence", "cron crontab scheduled job persistence"),
-    ("T1136.001", "Create Account: Local Account", "Persistence", "useradd new user local account created"),
-    ("T1548.003", "Abuse Elevation Control Mechanism: Sudo and Sudo Caching", "Privilege Escalation", "sudo root shell elevated privileges command"),
-    ("T1595", "Active Scanning", "Reconnaissance", "scan scanning probing many paths 404 reconnaissance"),
-    ("T1595.002", "Active Scanning: Vulnerability Scanning", "Reconnaissance", "vulnerability scanner probing admin paths"),
-    ("T1190", "Exploit Public-Facing Application", "Initial Access", "web exploit sql injection path traversal http attack"),
-    ("T1003.008", "OS Credential Dumping: /etc/passwd and /etc/shadow", "Credential Access", "read etc shadow passwd credential dump"),
-    ("T1105", "Ingress Tool Transfer", "Command and Control", "download curl wget fetch remote script tool transfer"),
-    ("T1098.004", "Account Manipulation: SSH Authorized Keys", "Persistence", "authorized_keys ssh key added backdoor"),
-    ("T1070.002", "Indicator Removal: Clear Linux or Mac System Logs", "Defense Evasion", "clear logs delete log files truncate"),
-    ("T1110.004", "Brute Force: Credential Stuffing", "Credential Access", "credential stuffing web login many failed attempts"),
-    ("T1505.003", "Server Software Component: Web Shell", "Persistence", "web shell upload php command execution through web"),
-    ("T1083", "File and Directory Discovery", "Discovery", "find enumerate files directories suid reconnaissance"),
-    ("T1552.003", "Unsecured Credentials: Bash History", "Credential Access", "bash history credentials shell history file"),
+DATA_FILE = Path(__file__).parent / "data" / "mitre_attack.json"
+
+_data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+META = _data["meta"]
+ENTRIES = _data["techniques"]
+
+CURATED = [
+    ("T1110", "password guessing spraying failed logins repeated attempts brute force ssh"),
+    ("T1110.001", "guess passwords one account many passwords"),
+    ("T1110.003", "few passwords many accounts spraying distributed sources"),
+    ("T1078", "legitimate credentials stolen account login valid user successful login"),
+    ("T1021.004", "ssh login from internal host pivot lateral movement"),
+    ("T1059.004", "bash sh shell command execution pipe to sh"),
+    ("T1027", "base64 hex encoded obfuscated printf decode payload"),
+    ("T1053.003", "cron crontab scheduled job persistence"),
+    ("T1136.001", "useradd new user local account created"),
+    ("T1548.003", "sudo root shell elevated privileges command"),
+    ("T1595", "scan scanning probing many paths 404 reconnaissance"),
+    ("T1595.002", "vulnerability scanner probing admin paths"),
+    ("T1190", "web exploit sql injection path traversal http attack"),
+    ("T1003.008", "read etc shadow passwd credential dump"),
+    ("T1105", "download curl wget fetch remote script tool transfer"),
+    ("T1098.004", "authorized_keys ssh key added backdoor"),
+    ("T1685.006", "clear logs delete log files truncate"),
+    ("T1110.004", "credential stuffing web login many failed attempts"),
+    ("T1505.003", "web shell upload php command execution through web"),
+    ("T1083", "find enumerate files directories suid reconnaissance"),
+    ("T1552.003", "bash history credentials shell history file"),
 ]
+
+
+def status(tid: str) -> str:
+    entry = ENTRIES.get(tid)
+    return entry["status"] if entry else "unknown"
+
+
+def is_active(tid: str) -> bool:
+    return status(tid) == "active"
+
+
+def replacement(tid: str) -> str | None:
+    entry = ENTRIES.get(tid)
+    return entry.get("replaced_by") if entry else None
+
+
+def full_name(tid: str) -> str:
+    entry = ENTRIES.get(tid)
+    if entry is None:
+        return ""
+    if "." in tid:
+        parent = ENTRIES.get(tid.split(".")[0])
+        if parent:
+            return f"{parent['name']}: {entry['name']}"
+    return entry["name"]
+
+
+def tactic_label(tid: str) -> str:
+    entry = ENTRIES.get(tid)
+    if entry is None:
+        return ""
+    return " / ".join(t.replace("-", " ").title() for t in entry["tactics"])
+
+
+def _curated() -> list[tuple[str, str, str, str]]:
+    out = []
+    for tid, kw in CURATED:
+        if not is_active(tid):
+            raise ValueError(f"curated technique {tid} is not active in ATT&CK {META['attack_version']}")
+        out.append((tid, full_name(tid), tactic_label(tid), kw))
+    return out
+
+
+TECHNIQUES = _curated()
 
 
 def search(query: str, k: int = 3) -> list[tuple[str, str, str]]:

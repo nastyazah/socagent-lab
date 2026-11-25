@@ -9,7 +9,7 @@ import hashlib
 from pathlib import Path
 
 PIPELINE_FILES = ("agent.py", "triage.py", "overview.py", "tools.py", "rules.py", "profile.py", "sessions.py",
-                  "parser.py", "iocs.py", "mitre_db.py", "schema.py")
+                  "parser.py", "iocs.py", "mitre_db.py", "schema.py", "data/mitre_attack.json")
 
 
 def fingerprint() -> str:
