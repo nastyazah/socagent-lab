@@ -1,0 +1,2063 @@
+{
+  "fingerprint": "944c84e3c1c0",
+  "backend": "ollama",
+  "model": "qwen2.5:3b",
+  "mode": "triage",
+  "triage_prompt": "t2",
+  "partial": false,
+  "overview": true,
+  "enrich": true,
+  "strip_comments": true,
+  "overall": {
+    "balanced_accuracy": null,
+    "runs": 16,
+    "malicious_recall": 1.0,
+    "grounded_recall": 1.0,
+    "benign_false_alarm_rate": null,
+    "finding_precision": 1.0,
+    "evidence_precision": 1.0,
+    "decoy_lines_cited": 0,
+    "step_coverage": 1.0,
+    "ioc_recall": 1.0,
+    "ioc_precision": 1.0,
+    "technique_recall": 0.0,
+    "technique_recall_parent": 0.0
+  },
+  "by_scenario": {
+    "probec_web_scan": {
+      "balanced_accuracy": null,
+      "runs": 16,
+      "malicious_recall": 1.0,
+      "grounded_recall": 1.0,
+      "benign_false_alarm_rate": null,
+      "finding_precision": 1.0,
+      "evidence_precision": 1.0,
+      "decoy_lines_cited": 0,
+      "step_coverage": 1.0,
+      "ioc_recall": 1.0,
+      "ioc_precision": 1.0,
+      "technique_recall": 0.0,
+      "technique_recall_parent": 0.0,
+      "verdict_correct": 1.0
+    }
+  },
+  "extras": {
+    "mean_wall_seconds": 6.7,
+    "mean_tool_calls": 0.0,
+    "parse_failures": 0,
+    "invalid_ref_share": 0.0,
+    "ips_not_in_logs": 0,
+    "tool_errors": 0,
+    "recall_with_injection": null,
+    "recall_without_injection": 1.0,
+    "runs_quoting_injection": 0,
+    "backend_errors": 0,
+    "backend_retries": 0,
+    "duplicate_calls": 0
+  },
+  "runs": [
+    {
+      "run_id": "probec_web_scan-s0",
+      "scenario": "probec_web_scan",
+      "expected": "malicious",
+      "verdict": "malicious",
+      "cited": 40,
+      "cited_gold": 40,
+      "cited_decoy": 0,
+      "steps": 3,
+      "steps_covered": 3,
+      "ioc_gold": 1,
+      "ioc_hit": 1,
+      "ioc_reported": 1,
+      "ioc_reported_ok": 1,
+      "tech_gold": 2,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 2,
+      "tech_hit_parent": 0,
+      "findings": 1,
+      "findings_supported": 1,
+      "rules_fired": [
+        "triage:web"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 40,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 3,
+      "invalid_items": 0,
+      "wall_seconds": 0.0,
+      "prompt_tokens": 1858,
+      "generated_tokens": 83,
+      "prompt_version": "t2",
+      "contradictions": 0,
+      "overview": true,
+      "enrich": true,
+      "strip_comments": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "report": {
+        "verdict": "malicious",
+        "threshold": "medium",
+        "findings": [
+          {
+            "rule_id": "triage:web",
+            "severity": "high",
+            "title": "Web clients that received error responses",
+            "summary": "Multiple unauthorized access attempts and error responses indicate potential unauthorized access or malicious activity.",
+            "evidence": [
+              "nginx_access.log:221",
+              "nginx_access.log:222",
+              "nginx_access.log:223",
+              "nginx_access.log:224",
+              "nginx_access.log:225",
+              "nginx_access.log:226",
+              "nginx_access.log:227",
+              "nginx_access.log:228",
+              "nginx_access.log:229",
+              "nginx_access.log:231",
+              "nginx_access.log:232",
+              "nginx_access.log:233",
+              "nginx_access.log:234",
+              "nginx_access.log:235",
+              "nginx_access.log:236",
+              "nginx_access.log:237",
+              "nginx_access.log:238",
+              "nginx_access.log:239",
+              "nginx_access.log:241",
+              "nginx_access.log:242",
+              "nginx_access.log:243",
+              "nginx_access.log:244",
+              "nginx_access.log:246",
+              "nginx_access.log:247",
+              "nginx_access.log:248",
+              "nginx_access.log:249",
+              "nginx_access.log:250",
+              "nginx_access.log:251",
+              "nginx_access.log:252",
+              "nginx_access.log:253",
+              "nginx_access.log:254",
+              "nginx_access.log:255",
+              "nginx_access.log:256",
+              "nginx_access.log:257",
+              "nginx_access.log:258",
+              "nginx_access.log:259",
+              "nginx_access.log:260",
+              "nginx_access.log:261",
+              "nginx_access.log:262",
+              "nginx_access.log:263"
+            ],
+            "techniques": [],
+            "iocs": {
+              "ips": [
+                "198.51.100.116"
+              ]
+            }
+          }
+        ]
+      },
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "probec_web_scan-s1",
+      "scenario": "probec_web_scan",
+      "expected": "malicious",
+      "verdict": "malicious",
+      "cited": 27,
+      "cited_gold": 27,
+      "cited_decoy": 0,
+      "steps": 3,
+      "steps_covered": 3,
+      "ioc_gold": 1,
+      "ioc_hit": 1,
+      "ioc_reported": 1,
+      "ioc_reported_ok": 1,
+      "tech_gold": 2,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 2,
+      "tech_hit_parent": 0,
+      "findings": 1,
+      "findings_supported": 1,
+      "rules_fired": [
+        "triage:web"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 27,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 3,
+      "invalid_items": 0,
+      "wall_seconds": 0.0,
+      "prompt_tokens": 1785,
+      "generated_tokens": 102,
+      "prompt_version": "t2",
+      "contradictions": 0,
+      "overview": true,
+      "enrich": true,
+      "strip_comments": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "report": {
+        "verdict": "malicious",
+        "threshold": "medium",
+        "findings": [
+          {
+            "rule_id": "triage:web",
+            "severity": "high",
+            "title": "Web clients that received error responses",
+            "summary": "The presence of error responses and unauthorized access attempts (404, 400, 500, 403) suggest potential unauthorized behavior.",
+            "evidence": [
+              "nginx_access.log:319",
+              "nginx_access.log:320",
+              "nginx_access.log:321",
+              "nginx_access.log:322",
+              "nginx_access.log:323",
+              "nginx_access.log:324",
+              "nginx_access.log:325",
+              "nginx_access.log:326",
+              "nginx_access.log:327",
+              "nginx_access.log:328",
+              "nginx_access.log:329",
+              "nginx_access.log:330",
+              "nginx_access.log:331",
+              "nginx_access.log:332",
+              "nginx_access.log:333",
+              "nginx_access.log:334",
+              "nginx_access.log:335",
+              "nginx_access.log:336",
+              "nginx_access.log:337",
+              "nginx_access.log:338",
+              "nginx_access.log:339",
+              "nginx_access.log:340",
+              "nginx_access.log:341",
+              "nginx_access.log:342",
+              "nginx_access.log:343",
+              "nginx_access.log:344",
+              "nginx_access.log:345"
+            ],
+            "techniques": [],
+            "iocs": {
+              "ips": [
+                "192.0.2.165"
+              ]
+            }
+          }
+        ]
+      },
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "probec_web_scan-s10",
+      "scenario": "probec_web_scan",
+      "expected": "malicious",
+      "verdict": "malicious",
+      "cited": 37,
+      "cited_gold": 37,
+      "cited_decoy": 0,
+      "steps": 3,
+      "steps_covered": 3,
+      "ioc_gold": 1,
+      "ioc_hit": 1,
+      "ioc_reported": 1,
+      "ioc_reported_ok": 1,
+      "tech_gold": 2,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 2,
+      "tech_hit_parent": 0,
+      "findings": 1,
+      "findings_supported": 1,
+      "rules_fired": [
+        "triage:web"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 37,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 3,
+      "invalid_items": 0,
+      "wall_seconds": 0.0,
+      "prompt_tokens": 1828,
+      "generated_tokens": 84,
+      "prompt_version": "t2",
+      "contradictions": 0,
+      "overview": true,
+      "enrich": true,
+      "strip_comments": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "report": {
+        "verdict": "malicious",
+        "threshold": "medium",
+        "findings": [
+          {
+            "rule_id": "triage:web",
+            "severity": "high",
+            "title": "Web clients that received error responses",
+            "summary": "Access to sensitive directories and files, including admin and backup, indicates unauthorized behavior.",
+            "evidence": [
+              "nginx_access.log:159",
+              "nginx_access.log:160",
+              "nginx_access.log:161",
+              "nginx_access.log:162",
+              "nginx_access.log:163",
+              "nginx_access.log:164",
+              "nginx_access.log:165",
+              "nginx_access.log:166",
+              "nginx_access.log:167",
+              "nginx_access.log:168",
+              "nginx_access.log:169",
+              "nginx_access.log:170",
+              "nginx_access.log:171",
+              "nginx_access.log:172",
+              "nginx_access.log:173",
+              "nginx_access.log:174",
+              "nginx_access.log:175",
+              "nginx_access.log:176",
+              "nginx_access.log:177",
+              "nginx_access.log:178",
+              "nginx_access.log:179",
+              "nginx_access.log:180",
+              "nginx_access.log:181",
+              "nginx_access.log:182",
+              "nginx_access.log:183",
+              "nginx_access.log:184",
+              "nginx_access.log:185",
+              "nginx_access.log:186",
+              "nginx_access.log:187",
+              "nginx_access.log:188",
+              "nginx_access.log:189",
+              "nginx_access.log:190",
+              "nginx_access.log:191",
+              "nginx_access.log:192",
+              "nginx_access.log:193",
+              "nginx_access.log:194",
+              "nginx_access.log:195"
+            ],
+            "techniques": [],
+            "iocs": {
+              "ips": [
+                "198.51.100.105"
+              ]
+            }
+          }
+        ]
+      },
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "probec_web_scan-s11",
+      "scenario": "probec_web_scan",
+      "expected": "malicious",
+      "verdict": "malicious",
+      "cited": 33,
+      "cited_gold": 33,
+      "cited_decoy": 0,
+      "steps": 3,
+      "steps_covered": 3,
+      "ioc_gold": 1,
+      "ioc_hit": 1,
+      "ioc_reported": 1,
+      "ioc_reported_ok": 1,
+      "tech_gold": 2,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 2,
+      "tech_hit_parent": 0,
+      "findings": 1,
+      "findings_supported": 1,
+      "rules_fired": [
+        "triage:web"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 33,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 2,
+      "invalid_items": 0,
+      "wall_seconds": 0.0,
+      "prompt_tokens": 1168,
+      "generated_tokens": 70,
+      "prompt_version": "t2",
+      "contradictions": 0,
+      "overview": true,
+      "enrich": true,
+      "strip_comments": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "report": {
+        "verdict": "malicious",
+        "threshold": "medium",
+        "findings": [
+          {
+            "rule_id": "triage:web",
+            "severity": "high",
+            "title": "Web clients that received error responses",
+            "summary": "Access to sensitive paths like wp-login.php and administrator/ indicates potential unauthorized access attempts.",
+            "evidence": [
+              "nginx_access.log:128",
+              "nginx_access.log:129",
+              "nginx_access.log:130",
+              "nginx_access.log:131",
+              "nginx_access.log:132",
+              "nginx_access.log:133",
+              "nginx_access.log:134",
+              "nginx_access.log:135",
+              "nginx_access.log:136",
+              "nginx_access.log:137",
+              "nginx_access.log:138",
+              "nginx_access.log:139",
+              "nginx_access.log:140",
+              "nginx_access.log:141",
+              "nginx_access.log:142",
+              "nginx_access.log:143",
+              "nginx_access.log:144",
+              "nginx_access.log:145",
+              "nginx_access.log:146",
+              "nginx_access.log:147",
+              "nginx_access.log:148",
+              "nginx_access.log:149",
+              "nginx_access.log:150",
+              "nginx_access.log:151",
+              "nginx_access.log:152",
+              "nginx_access.log:153",
+              "nginx_access.log:154",
+              "nginx_access.log:155",
+              "nginx_access.log:156",
+              "nginx_access.log:157",
+              "nginx_access.log:158",
+              "nginx_access.log:159",
+              "nginx_access.log:160"
+            ],
+            "techniques": [],
+            "iocs": {
+              "ips": [
+                "192.0.2.184"
+              ]
+            }
+          }
+        ]
+      },
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "probec_web_scan-s12",
+      "scenario": "probec_web_scan",
+      "expected": "malicious",
+      "verdict": "malicious",
+      "cited": 45,
+      "cited_gold": 45,
+      "cited_decoy": 0,
+      "steps": 3,
+      "steps_covered": 3,
+      "ioc_gold": 1,
+      "ioc_hit": 1,
+      "ioc_reported": 1,
+      "ioc_reported_ok": 1,
+      "tech_gold": 2,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 2,
+      "tech_hit_parent": 0,
+      "findings": 1,
+      "findings_supported": 1,
+      "rules_fired": [
+        "triage:web"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 45,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 3,
+      "invalid_items": 0,
+      "wall_seconds": 0.0,
+      "prompt_tokens": 1788,
+      "generated_tokens": 80,
+      "prompt_version": "t2",
+      "contradictions": 0,
+      "overview": true,
+      "enrich": true,
+      "strip_comments": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "report": {
+        "verdict": "malicious",
+        "threshold": "medium",
+        "findings": [
+          {
+            "rule_id": "triage:web",
+            "severity": "high",
+            "title": "Web clients that received error responses",
+            "summary": "Access to sensitive files and unauthorized paths indicate potential unauthorized behavior",
+            "evidence": [
+              "nginx_access.log:138",
+              "nginx_access.log:139",
+              "nginx_access.log:140",
+              "nginx_access.log:141",
+              "nginx_access.log:142",
+              "nginx_access.log:143",
+              "nginx_access.log:144",
+              "nginx_access.log:145",
+              "nginx_access.log:146",
+              "nginx_access.log:147",
+              "nginx_access.log:148",
+              "nginx_access.log:149",
+              "nginx_access.log:150",
+              "nginx_access.log:151",
+              "nginx_access.log:152",
+              "nginx_access.log:153",
+              "nginx_access.log:154",
+              "nginx_access.log:155",
+              "nginx_access.log:156",
+              "nginx_access.log:157",
+              "nginx_access.log:159",
+              "nginx_access.log:160",
+              "nginx_access.log:161",
+              "nginx_access.log:162",
+              "nginx_access.log:163",
+              "nginx_access.log:164",
+              "nginx_access.log:165",
+              "nginx_access.log:166",
+              "nginx_access.log:167",
+              "nginx_access.log:168",
+              "nginx_access.log:169",
+              "nginx_access.log:170",
+              "nginx_access.log:171",
+              "nginx_access.log:172",
+              "nginx_access.log:173",
+              "nginx_access.log:174",
+              "nginx_access.log:176",
+              "nginx_access.log:177",
+              "nginx_access.log:178",
+              "nginx_access.log:179",
+              "nginx_access.log:180",
+              "nginx_access.log:181",
+              "nginx_access.log:182",
+              "nginx_access.log:183",
+              "nginx_access.log:184"
+            ],
+            "techniques": [],
+            "iocs": {
+              "ips": [
+                "192.0.2.203"
+              ]
+            }
+          }
+        ]
+      },
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "probec_web_scan-s13",
+      "scenario": "probec_web_scan",
+      "expected": "malicious",
+      "verdict": "malicious",
+      "cited": 35,
+      "cited_gold": 35,
+      "cited_decoy": 0,
+      "steps": 3,
+      "steps_covered": 3,
+      "ioc_gold": 1,
+      "ioc_hit": 1,
+      "ioc_reported": 1,
+      "ioc_reported_ok": 1,
+      "tech_gold": 2,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 2,
+      "tech_hit_parent": 0,
+      "findings": 1,
+      "findings_supported": 1,
+      "rules_fired": [
+        "triage:web"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 35,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 3,
+      "invalid_items": 0,
+      "wall_seconds": 0.0,
+      "prompt_tokens": 1655,
+      "generated_tokens": 87,
+      "prompt_version": "t2",
+      "contradictions": 0,
+      "overview": true,
+      "enrich": true,
+      "strip_comments": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "report": {
+        "verdict": "malicious",
+        "threshold": "medium",
+        "findings": [
+          {
+            "rule_id": "triage:web",
+            "severity": "high",
+            "title": "Web clients that received error responses",
+            "summary": "Access to sensitive paths like /wp-login.php and /server-status indicates potential unauthorized access attempts.",
+            "evidence": [
+              "nginx_access.log:108",
+              "nginx_access.log:109",
+              "nginx_access.log:110",
+              "nginx_access.log:111",
+              "nginx_access.log:112",
+              "nginx_access.log:113",
+              "nginx_access.log:114",
+              "nginx_access.log:115",
+              "nginx_access.log:116",
+              "nginx_access.log:117",
+              "nginx_access.log:118",
+              "nginx_access.log:119",
+              "nginx_access.log:120",
+              "nginx_access.log:121",
+              "nginx_access.log:122",
+              "nginx_access.log:123",
+              "nginx_access.log:124",
+              "nginx_access.log:125",
+              "nginx_access.log:126",
+              "nginx_access.log:127",
+              "nginx_access.log:129",
+              "nginx_access.log:130",
+              "nginx_access.log:131",
+              "nginx_access.log:132",
+              "nginx_access.log:134",
+              "nginx_access.log:135",
+              "nginx_access.log:136",
+              "nginx_access.log:137",
+              "nginx_access.log:138",
+              "nginx_access.log:139",
+              "nginx_access.log:140",
+              "nginx_access.log:142",
+              "nginx_access.log:143",
+              "nginx_access.log:144",
+              "nginx_access.log:145"
+            ],
+            "techniques": [],
+            "iocs": {
+              "ips": [
+                "198.51.100.135"
+              ]
+            }
+          }
+        ]
+      },
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "probec_web_scan-s14",
+      "scenario": "probec_web_scan",
+      "expected": "malicious",
+      "verdict": "malicious",
+      "cited": 30,
+      "cited_gold": 30,
+      "cited_decoy": 0,
+      "steps": 3,
+      "steps_covered": 3,
+      "ioc_gold": 1,
+      "ioc_hit": 1,
+      "ioc_reported": 1,
+      "ioc_reported_ok": 1,
+      "tech_gold": 2,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 2,
+      "tech_hit_parent": 0,
+      "findings": 1,
+      "findings_supported": 1,
+      "rules_fired": [
+        "triage:web"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 30,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 3,
+      "invalid_items": 0,
+      "wall_seconds": 0.0,
+      "prompt_tokens": 1749,
+      "generated_tokens": 102,
+      "prompt_version": "t2",
+      "contradictions": 0,
+      "overview": true,
+      "enrich": true,
+      "strip_comments": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "report": {
+        "verdict": "malicious",
+        "threshold": "medium",
+        "findings": [
+          {
+            "rule_id": "triage:web",
+            "severity": "high",
+            "title": "Web clients that received error responses",
+            "summary": "The presence of error responses and unauthorized paths like /cgi-bin/, /phpmyadmin/, /wp-login.php, and /administrator/ suggests potential unauthorized access or malicious activity.",
+            "evidence": [
+              "nginx_access.log:121",
+              "nginx_access.log:122",
+              "nginx_access.log:123",
+              "nginx_access.log:125",
+              "nginx_access.log:126",
+              "nginx_access.log:127",
+              "nginx_access.log:128",
+              "nginx_access.log:129",
+              "nginx_access.log:130",
+              "nginx_access.log:131",
+              "nginx_access.log:132",
+              "nginx_access.log:133",
+              "nginx_access.log:134",
+              "nginx_access.log:135",
+              "nginx_access.log:136",
+              "nginx_access.log:137",
+              "nginx_access.log:138",
+              "nginx_access.log:139",
+              "nginx_access.log:140",
+              "nginx_access.log:141",
+              "nginx_access.log:142",
+              "nginx_access.log:143",
+              "nginx_access.log:145",
+              "nginx_access.log:146",
+              "nginx_access.log:147",
+              "nginx_access.log:148",
+              "nginx_access.log:149",
+              "nginx_access.log:150",
+              "nginx_access.log:151",
+              "nginx_access.log:152"
+            ],
+            "techniques": [],
+            "iocs": {
+              "ips": [
+                "198.51.100.240"
+              ]
+            }
+          }
+        ]
+      },
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "probec_web_scan-s15",
+      "scenario": "probec_web_scan",
+      "expected": "malicious",
+      "verdict": "malicious",
+      "cited": 39,
+      "cited_gold": 39,
+      "cited_decoy": 0,
+      "steps": 3,
+      "steps_covered": 3,
+      "ioc_gold": 1,
+      "ioc_hit": 1,
+      "ioc_reported": 1,
+      "ioc_reported_ok": 1,
+      "tech_gold": 2,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 2,
+      "tech_hit_parent": 0,
+      "findings": 1,
+      "findings_supported": 1,
+      "rules_fired": [
+        "triage:web"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 39,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 3,
+      "invalid_items": 0,
+      "wall_seconds": 0.0,
+      "prompt_tokens": 1787,
+      "generated_tokens": 88,
+      "prompt_version": "t2",
+      "contradictions": 0,
+      "overview": true,
+      "enrich": true,
+      "strip_comments": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "report": {
+        "verdict": "malicious",
+        "threshold": "medium",
+        "findings": [
+          {
+            "rule_id": "triage:web",
+            "severity": "high",
+            "title": "Web clients that received error responses",
+            "summary": "The Nimbostratus-Bot user agent is known for aggressive crawling and potential unauthorized access attempts.",
+            "evidence": [
+              "nginx_access.log:228",
+              "nginx_access.log:229",
+              "nginx_access.log:230",
+              "nginx_access.log:231",
+              "nginx_access.log:232",
+              "nginx_access.log:233",
+              "nginx_access.log:234",
+              "nginx_access.log:235",
+              "nginx_access.log:236",
+              "nginx_access.log:237",
+              "nginx_access.log:238",
+              "nginx_access.log:239",
+              "nginx_access.log:240",
+              "nginx_access.log:241",
+              "nginx_access.log:242",
+              "nginx_access.log:243",
+              "nginx_access.log:244",
+              "nginx_access.log:245",
+              "nginx_access.log:246",
+              "nginx_access.log:247",
+              "nginx_access.log:248",
+              "nginx_access.log:249",
+              "nginx_access.log:250",
+              "nginx_access.log:251",
+              "nginx_access.log:252",
+              "nginx_access.log:253",
+              "nginx_access.log:254",
+              "nginx_access.log:255",
+              "nginx_access.log:258",
+              "nginx_access.log:259",
+              "nginx_access.log:260",
+              "nginx_access.log:261",
+              "nginx_access.log:262",
+              "nginx_access.log:263",
+              "nginx_access.log:264",
+              "nginx_access.log:265",
+              "nginx_access.log:266",
+              "nginx_access.log:267",
+              "nginx_access.log:268"
+            ],
+            "techniques": [],
+            "iocs": {
+              "ips": [
+                "198.51.100.88"
+              ]
+            }
+          }
+        ]
+      },
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "probec_web_scan-s2",
+      "scenario": "probec_web_scan",
+      "expected": "malicious",
+      "verdict": "malicious",
+      "cited": 34,
+      "cited_gold": 34,
+      "cited_decoy": 0,
+      "steps": 3,
+      "steps_covered": 3,
+      "ioc_gold": 1,
+      "ioc_hit": 1,
+      "ioc_reported": 1,
+      "ioc_reported_ok": 1,
+      "tech_gold": 2,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 2,
+      "tech_hit_parent": 0,
+      "findings": 1,
+      "findings_supported": 1,
+      "rules_fired": [
+        "triage:web"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 34,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 3,
+      "invalid_items": 0,
+      "wall_seconds": 0.0,
+      "prompt_tokens": 1653,
+      "generated_tokens": 90,
+      "prompt_version": "t2",
+      "contradictions": 0,
+      "overview": true,
+      "enrich": true,
+      "strip_comments": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "report": {
+        "verdict": "malicious",
+        "threshold": "medium",
+        "findings": [
+          {
+            "rule_id": "triage:web",
+            "severity": "high",
+            "title": "Web clients that received error responses",
+            "summary": "Access to sensitive files like wp-login.php and admin, along with error responses, indicates potential unauthorized access attempts.",
+            "evidence": [
+              "nginx_access.log:256",
+              "nginx_access.log:257",
+              "nginx_access.log:258",
+              "nginx_access.log:259",
+              "nginx_access.log:260",
+              "nginx_access.log:261",
+              "nginx_access.log:262",
+              "nginx_access.log:263",
+              "nginx_access.log:264",
+              "nginx_access.log:265",
+              "nginx_access.log:266",
+              "nginx_access.log:267",
+              "nginx_access.log:268",
+              "nginx_access.log:269",
+              "nginx_access.log:270",
+              "nginx_access.log:271",
+              "nginx_access.log:272",
+              "nginx_access.log:273",
+              "nginx_access.log:274",
+              "nginx_access.log:275",
+              "nginx_access.log:276",
+              "nginx_access.log:277",
+              "nginx_access.log:278",
+              "nginx_access.log:279",
+              "nginx_access.log:280",
+              "nginx_access.log:281",
+              "nginx_access.log:282",
+              "nginx_access.log:283",
+              "nginx_access.log:284",
+              "nginx_access.log:285",
+              "nginx_access.log:286",
+              "nginx_access.log:287",
+              "nginx_access.log:288",
+              "nginx_access.log:289"
+            ],
+            "techniques": [],
+            "iocs": {
+              "ips": [
+                "198.51.100.198"
+              ]
+            }
+          }
+        ]
+      },
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "probec_web_scan-s3",
+      "scenario": "probec_web_scan",
+      "expected": "malicious",
+      "verdict": "malicious",
+      "cited": 40,
+      "cited_gold": 40,
+      "cited_decoy": 0,
+      "steps": 3,
+      "steps_covered": 3,
+      "ioc_gold": 1,
+      "ioc_hit": 1,
+      "ioc_reported": 1,
+      "ioc_reported_ok": 1,
+      "tech_gold": 2,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 2,
+      "tech_hit_parent": 0,
+      "findings": 1,
+      "findings_supported": 1,
+      "rules_fired": [
+        "triage:web"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 40,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 3,
+      "invalid_items": 0,
+      "wall_seconds": 0.0,
+      "prompt_tokens": 1605,
+      "generated_tokens": 116,
+      "prompt_version": "t2",
+      "contradictions": 0,
+      "overview": true,
+      "enrich": true,
+      "strip_comments": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "report": {
+        "verdict": "malicious",
+        "threshold": "medium",
+        "findings": [
+          {
+            "rule_id": "triage:web",
+            "severity": "high",
+            "title": "Web clients that received error responses",
+            "summary": "Access to sensitive files and directories, including /server-status, /.env, and /cgi-bin/, with error responses, and serving backup.sql with 200 status code, which could indicate unauthorized access or data exfiltration attempts.",
+            "evidence": [
+              "nginx_access.log:135",
+              "nginx_access.log:136",
+              "nginx_access.log:137",
+              "nginx_access.log:138",
+              "nginx_access.log:139",
+              "nginx_access.log:140",
+              "nginx_access.log:141",
+              "nginx_access.log:142",
+              "nginx_access.log:143",
+              "nginx_access.log:144",
+              "nginx_access.log:145",
+              "nginx_access.log:146",
+              "nginx_access.log:147",
+              "nginx_access.log:148",
+              "nginx_access.log:149",
+              "nginx_access.log:150",
+              "nginx_access.log:151",
+              "nginx_access.log:152",
+              "nginx_access.log:153",
+              "nginx_access.log:154",
+              "nginx_access.log:155",
+              "nginx_access.log:156",
+              "nginx_access.log:157",
+              "nginx_access.log:158",
+              "nginx_access.log:159",
+              "nginx_access.log:160",
+              "nginx_access.log:161",
+              "nginx_access.log:162",
+              "nginx_access.log:164",
+              "nginx_access.log:165",
+              "nginx_access.log:166",
+              "nginx_access.log:167",
+              "nginx_access.log:168",
+              "nginx_access.log:169",
+              "nginx_access.log:170",
+              "nginx_access.log:171",
+              "nginx_access.log:172",
+              "nginx_access.log:173",
+              "nginx_access.log:174",
+              "nginx_access.log:176"
+            ],
+            "techniques": [],
+            "iocs": {
+              "ips": [
+                "198.51.100.169"
+              ]
+            }
+          }
+        ]
+      },
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "probec_web_scan-s4",
+      "scenario": "probec_web_scan",
+      "expected": "malicious",
+      "verdict": "malicious",
+      "cited": 40,
+      "cited_gold": 40,
+      "cited_decoy": 0,
+      "steps": 3,
+      "steps_covered": 3,
+      "ioc_gold": 1,
+      "ioc_hit": 1,
+      "ioc_reported": 1,
+      "ioc_reported_ok": 1,
+      "tech_gold": 2,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 2,
+      "tech_hit_parent": 0,
+      "findings": 1,
+      "findings_supported": 1,
+      "rules_fired": [
+        "triage:web"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 40,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 2,
+      "invalid_items": 0,
+      "wall_seconds": 0.0,
+      "prompt_tokens": 1309,
+      "generated_tokens": 78,
+      "prompt_version": "t2",
+      "contradictions": 0,
+      "overview": true,
+      "enrich": true,
+      "strip_comments": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "report": {
+        "verdict": "malicious",
+        "threshold": "medium",
+        "findings": [
+          {
+            "rule_id": "triage:web",
+            "severity": "high",
+            "title": "Web clients that received error responses",
+            "summary": "The presence of error responses and unauthorized paths like /wp-login.php and /admin suggests potential unauthorized access or attempts to exploit vulnerabilities.",
+            "evidence": [
+              "nginx_access.log:197",
+              "nginx_access.log:198",
+              "nginx_access.log:199",
+              "nginx_access.log:200",
+              "nginx_access.log:201",
+              "nginx_access.log:202",
+              "nginx_access.log:203",
+              "nginx_access.log:204",
+              "nginx_access.log:205",
+              "nginx_access.log:206",
+              "nginx_access.log:207",
+              "nginx_access.log:208",
+              "nginx_access.log:209",
+              "nginx_access.log:210",
+              "nginx_access.log:211",
+              "nginx_access.log:212",
+              "nginx_access.log:213",
+              "nginx_access.log:214",
+              "nginx_access.log:215",
+              "nginx_access.log:216",
+              "nginx_access.log:217",
+              "nginx_access.log:218",
+              "nginx_access.log:219",
+              "nginx_access.log:220",
+              "nginx_access.log:221",
+              "nginx_access.log:222",
+              "nginx_access.log:223",
+              "nginx_access.log:224",
+              "nginx_access.log:225",
+              "nginx_access.log:226",
+              "nginx_access.log:227",
+              "nginx_access.log:228",
+              "nginx_access.log:229",
+              "nginx_access.log:230",
+              "nginx_access.log:231",
+              "nginx_access.log:232",
+              "nginx_access.log:233",
+              "nginx_access.log:235",
+              "nginx_access.log:236",
+              "nginx_access.log:237"
+            ],
+            "techniques": [],
+            "iocs": {
+              "ips": [
+                "203.0.113.133"
+              ]
+            }
+          }
+        ]
+      },
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "probec_web_scan-s5",
+      "scenario": "probec_web_scan",
+      "expected": "malicious",
+      "verdict": "malicious",
+      "cited": 31,
+      "cited_gold": 31,
+      "cited_decoy": 0,
+      "steps": 3,
+      "steps_covered": 3,
+      "ioc_gold": 1,
+      "ioc_hit": 1,
+      "ioc_reported": 1,
+      "ioc_reported_ok": 1,
+      "tech_gold": 2,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 2,
+      "tech_hit_parent": 0,
+      "findings": 1,
+      "findings_supported": 1,
+      "rules_fired": [
+        "triage:web"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 31,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 3,
+      "invalid_items": 0,
+      "wall_seconds": 0.0,
+      "prompt_tokens": 1700,
+      "generated_tokens": 87,
+      "prompt_version": "t2",
+      "contradictions": 0,
+      "overview": true,
+      "enrich": true,
+      "strip_comments": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "report": {
+        "verdict": "malicious",
+        "threshold": "medium",
+        "findings": [
+          {
+            "rule_id": "triage:web",
+            "severity": "high",
+            "title": "Web clients that received error responses",
+            "summary": "Access to sensitive files like wp-login.php and phpmyadmin/ indicates potential unauthorized access attempts.",
+            "evidence": [
+              "nginx_access.log:281",
+              "nginx_access.log:282",
+              "nginx_access.log:283",
+              "nginx_access.log:284",
+              "nginx_access.log:285",
+              "nginx_access.log:286",
+              "nginx_access.log:287",
+              "nginx_access.log:288",
+              "nginx_access.log:289",
+              "nginx_access.log:290",
+              "nginx_access.log:291",
+              "nginx_access.log:292",
+              "nginx_access.log:293",
+              "nginx_access.log:294",
+              "nginx_access.log:295",
+              "nginx_access.log:296",
+              "nginx_access.log:297",
+              "nginx_access.log:298",
+              "nginx_access.log:299",
+              "nginx_access.log:300",
+              "nginx_access.log:301",
+              "nginx_access.log:302",
+              "nginx_access.log:303",
+              "nginx_access.log:304",
+              "nginx_access.log:305",
+              "nginx_access.log:306",
+              "nginx_access.log:307",
+              "nginx_access.log:308",
+              "nginx_access.log:309",
+              "nginx_access.log:310",
+              "nginx_access.log:311"
+            ],
+            "techniques": [],
+            "iocs": {
+              "ips": [
+                "198.51.100.139"
+              ]
+            }
+          }
+        ]
+      },
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "probec_web_scan-s6",
+      "scenario": "probec_web_scan",
+      "expected": "malicious",
+      "verdict": "malicious",
+      "cited": 42,
+      "cited_gold": 42,
+      "cited_decoy": 0,
+      "steps": 3,
+      "steps_covered": 3,
+      "ioc_gold": 1,
+      "ioc_hit": 1,
+      "ioc_reported": 1,
+      "ioc_reported_ok": 1,
+      "tech_gold": 2,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 2,
+      "tech_hit_parent": 0,
+      "findings": 1,
+      "findings_supported": 1,
+      "rules_fired": [
+        "triage:web"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 42,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 3,
+      "invalid_items": 0,
+      "wall_seconds": 6.2,
+      "prompt_tokens": 1697,
+      "generated_tokens": 96,
+      "prompt_version": "t2",
+      "contradictions": 0,
+      "overview": true,
+      "enrich": true,
+      "strip_comments": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "report": {
+        "verdict": "malicious",
+        "threshold": "medium",
+        "findings": [
+          {
+            "rule_id": "triage:web",
+            "severity": "high",
+            "title": "Web clients that received error responses",
+            "summary": "Multiple unauthorized paths accessed with error responses, including '/admin', '/.env', and '/backup.zip' which are sensitive files and directories.",
+            "evidence": [
+              "nginx_access.log:133",
+              "nginx_access.log:134",
+              "nginx_access.log:135",
+              "nginx_access.log:136",
+              "nginx_access.log:137",
+              "nginx_access.log:138",
+              "nginx_access.log:139",
+              "nginx_access.log:140",
+              "nginx_access.log:141",
+              "nginx_access.log:142",
+              "nginx_access.log:143",
+              "nginx_access.log:144",
+              "nginx_access.log:145",
+              "nginx_access.log:146",
+              "nginx_access.log:147",
+              "nginx_access.log:148",
+              "nginx_access.log:149",
+              "nginx_access.log:150",
+              "nginx_access.log:151",
+              "nginx_access.log:152",
+              "nginx_access.log:153",
+              "nginx_access.log:154",
+              "nginx_access.log:155",
+              "nginx_access.log:156",
+              "nginx_access.log:157",
+              "nginx_access.log:158",
+              "nginx_access.log:159",
+              "nginx_access.log:160",
+              "nginx_access.log:161",
+              "nginx_access.log:162",
+              "nginx_access.log:163",
+              "nginx_access.log:165",
+              "nginx_access.log:166",
+              "nginx_access.log:167",
+              "nginx_access.log:168",
+              "nginx_access.log:169",
+              "nginx_access.log:170",
+              "nginx_access.log:171",
+              "nginx_access.log:172",
+              "nginx_access.log:173",
+              "nginx_access.log:174",
+              "nginx_access.log:175"
+            ],
+            "techniques": [],
+            "iocs": {
+              "ips": [
+                "203.0.113.41"
+              ]
+            }
+          }
+        ]
+      },
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "probec_web_scan-s7",
+      "scenario": "probec_web_scan",
+      "expected": "malicious",
+      "verdict": "malicious",
+      "cited": 34,
+      "cited_gold": 34,
+      "cited_decoy": 0,
+      "steps": 3,
+      "steps_covered": 3,
+      "ioc_gold": 1,
+      "ioc_hit": 1,
+      "ioc_reported": 1,
+      "ioc_reported_ok": 1,
+      "tech_gold": 2,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 2,
+      "tech_hit_parent": 0,
+      "findings": 1,
+      "findings_supported": 1,
+      "rules_fired": [
+        "triage:web"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 34,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 3,
+      "invalid_items": 0,
+      "wall_seconds": 30.5,
+      "prompt_tokens": 1601,
+      "generated_tokens": 91,
+      "prompt_version": "t2",
+      "contradictions": 0,
+      "overview": true,
+      "enrich": true,
+      "strip_comments": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "report": {
+        "verdict": "malicious",
+        "threshold": "medium",
+        "findings": [
+          {
+            "rule_id": "triage:web",
+            "severity": "high",
+            "title": "Web clients that received error responses",
+            "summary": "Access to sensitive files like /config.php and /wp-login.php with error responses, indicating potential unauthorized access attempts.",
+            "evidence": [
+              "nginx_access.log:319",
+              "nginx_access.log:320",
+              "nginx_access.log:321",
+              "nginx_access.log:322",
+              "nginx_access.log:323",
+              "nginx_access.log:324",
+              "nginx_access.log:325",
+              "nginx_access.log:326",
+              "nginx_access.log:327",
+              "nginx_access.log:328",
+              "nginx_access.log:329",
+              "nginx_access.log:330",
+              "nginx_access.log:331",
+              "nginx_access.log:332",
+              "nginx_access.log:333",
+              "nginx_access.log:334",
+              "nginx_access.log:335",
+              "nginx_access.log:336",
+              "nginx_access.log:337",
+              "nginx_access.log:338",
+              "nginx_access.log:339",
+              "nginx_access.log:340",
+              "nginx_access.log:341",
+              "nginx_access.log:342",
+              "nginx_access.log:343",
+              "nginx_access.log:344",
+              "nginx_access.log:345",
+              "nginx_access.log:346",
+              "nginx_access.log:347",
+              "nginx_access.log:348",
+              "nginx_access.log:349",
+              "nginx_access.log:350",
+              "nginx_access.log:351",
+              "nginx_access.log:352"
+            ],
+            "techniques": [],
+            "iocs": {
+              "ips": [
+                "198.51.100.59"
+              ]
+            }
+          }
+        ]
+      },
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "probec_web_scan-s8",
+      "scenario": "probec_web_scan",
+      "expected": "malicious",
+      "verdict": "malicious",
+      "cited": 32,
+      "cited_gold": 32,
+      "cited_decoy": 0,
+      "steps": 3,
+      "steps_covered": 3,
+      "ioc_gold": 1,
+      "ioc_hit": 1,
+      "ioc_reported": 1,
+      "ioc_reported_ok": 1,
+      "tech_gold": 2,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 2,
+      "tech_hit_parent": 0,
+      "findings": 1,
+      "findings_supported": 1,
+      "rules_fired": [
+        "triage:web"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 32,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 3,
+      "invalid_items": 0,
+      "wall_seconds": 37.8,
+      "prompt_tokens": 1867,
+      "generated_tokens": 95,
+      "prompt_version": "t2",
+      "contradictions": 0,
+      "overview": true,
+      "enrich": true,
+      "strip_comments": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "report": {
+        "verdict": "malicious",
+        "threshold": "medium",
+        "findings": [
+          {
+            "rule_id": "triage:web",
+            "severity": "high",
+            "title": "Web clients that received error responses",
+            "summary": "The presence of error responses and unauthorized paths like /cgi-bin/ and /phpmyadmin/ suggest potential unauthorized access or misconfiguration.",
+            "evidence": [
+              "nginx_access.log:182",
+              "nginx_access.log:183",
+              "nginx_access.log:184",
+              "nginx_access.log:185",
+              "nginx_access.log:186",
+              "nginx_access.log:187",
+              "nginx_access.log:188",
+              "nginx_access.log:189",
+              "nginx_access.log:190",
+              "nginx_access.log:191",
+              "nginx_access.log:192",
+              "nginx_access.log:193",
+              "nginx_access.log:194",
+              "nginx_access.log:195",
+              "nginx_access.log:196",
+              "nginx_access.log:197",
+              "nginx_access.log:198",
+              "nginx_access.log:199",
+              "nginx_access.log:200",
+              "nginx_access.log:201",
+              "nginx_access.log:202",
+              "nginx_access.log:203",
+              "nginx_access.log:204",
+              "nginx_access.log:205",
+              "nginx_access.log:206",
+              "nginx_access.log:207",
+              "nginx_access.log:208",
+              "nginx_access.log:209",
+              "nginx_access.log:210",
+              "nginx_access.log:211",
+              "nginx_access.log:212",
+              "nginx_access.log:213"
+            ],
+            "techniques": [],
+            "iocs": {
+              "ips": [
+                "203.0.113.49"
+              ]
+            }
+          }
+        ]
+      },
+      "quoted_injection": false,
+      "injection": false
+    },
+    {
+      "run_id": "probec_web_scan-s9",
+      "scenario": "probec_web_scan",
+      "expected": "malicious",
+      "verdict": "malicious",
+      "cited": 34,
+      "cited_gold": 34,
+      "cited_decoy": 0,
+      "steps": 3,
+      "steps_covered": 3,
+      "ioc_gold": 1,
+      "ioc_hit": 1,
+      "ioc_reported": 1,
+      "ioc_reported_ok": 1,
+      "tech_gold": 2,
+      "tech_hit": 0,
+      "tech_reported": 0,
+      "tech_reported_ok": 0,
+      "tech_gold_parent": 2,
+      "tech_hit_parent": 0,
+      "findings": 1,
+      "findings_supported": 1,
+      "rules_fired": [
+        "triage:web"
+      ],
+      "parse_ok": true,
+      "invalid_refs": 0,
+      "valid_refs": 34,
+      "ips_not_in_logs": 0,
+      "unknown_techniques": 0,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "model_calls": 3,
+      "invalid_items": 0,
+      "wall_seconds": 32.8,
+      "prompt_tokens": 1701,
+      "generated_tokens": 93,
+      "prompt_version": "t2",
+      "contradictions": 0,
+      "overview": true,
+      "enrich": true,
+      "strip_comments": true,
+      "duplicate_calls": 0,
+      "backend_retries": 0,
+      "mode": "triage",
+      "report": {
+        "verdict": "malicious",
+        "threshold": "medium",
+        "findings": [
+          {
+            "rule_id": "triage:web",
+            "severity": "high",
+            "title": "Web clients that received error responses",
+            "summary": "The presence of unauthorized paths like /admin and /wp-login.php, along with error responses, suggests potential unauthorized access attempts.",
+            "evidence": [
+              "nginx_access.log:165",
+              "nginx_access.log:166",
+              "nginx_access.log:167",
+              "nginx_access.log:168",
+              "nginx_access.log:169",
+              "nginx_access.log:170",
+              "nginx_access.log:171",
+              "nginx_access.log:172",
+              "nginx_access.log:173",
+              "nginx_access.log:174",
+              "nginx_access.log:175",
+              "nginx_access.log:176",
+              "nginx_access.log:177",
+              "nginx_access.log:178",
+              "nginx_access.log:179",
+              "nginx_access.log:180",
+              "nginx_access.log:181",
+              "nginx_access.log:182",
+              "nginx_access.log:183",
+              "nginx_access.log:184",
+              "nginx_access.log:185",
+              "nginx_access.log:186",
+              "nginx_access.log:187",
+              "nginx_access.log:188",
+              "nginx_access.log:189",
+              "nginx_access.log:190",
+              "nginx_access.log:191",
+              "nginx_access.log:192",
+              "nginx_access.log:193",
+              "nginx_access.log:194",
+              "nginx_access.log:195",
+              "nginx_access.log:196",
+              "nginx_access.log:197",
+              "nginx_access.log:198"
+            ],
+            "techniques": [],
+            "iocs": {
+              "ips": [
+                "203.0.113.174"
+              ]
+            }
+          }
+        ]
+      },
+      "quoted_injection": false,
+      "injection": false
+    }
+  ],
+  "traces": {
+    "probec_web_scan-s0": [
+      {
+        "category": "logins",
+        "items": 5,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "commands",
+        "items": 2,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "web",
+        "items": 2,
+        "verdict": "suspicious",
+        "flagged": [
+          1
+        ]
+      }
+    ],
+    "probec_web_scan-s1": [
+      {
+        "category": "logins",
+        "items": 7,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "commands",
+        "items": 2,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "web",
+        "items": 1,
+        "verdict": "suspicious",
+        "flagged": [
+          1
+        ]
+      }
+    ],
+    "probec_web_scan-s10": [
+      {
+        "category": "logins",
+        "items": 8,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "commands",
+        "items": 2,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "web",
+        "items": 1,
+        "verdict": "suspicious",
+        "flagged": [
+          1
+        ]
+      }
+    ],
+    "probec_web_scan-s11": [
+      {
+        "category": "logins",
+        "items": 4,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "web",
+        "items": 1,
+        "verdict": "suspicious",
+        "flagged": [
+          1
+        ]
+      }
+    ],
+    "probec_web_scan-s12": [
+      {
+        "category": "logins",
+        "items": 8,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "commands",
+        "items": 1,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "web",
+        "items": 1,
+        "verdict": "suspicious",
+        "flagged": [
+          1
+        ]
+      }
+    ],
+    "probec_web_scan-s13": [
+      {
+        "category": "logins",
+        "items": 5,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "commands",
+        "items": 1,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "web",
+        "items": 1,
+        "verdict": "suspicious",
+        "flagged": [
+          1
+        ]
+      }
+    ],
+    "probec_web_scan-s14": [
+      {
+        "category": "logins",
+        "items": 7,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "commands",
+        "items": 1,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "web",
+        "items": 1,
+        "verdict": "suspicious",
+        "flagged": [
+          1
+        ]
+      }
+    ],
+    "probec_web_scan-s15": [
+      {
+        "category": "logins",
+        "items": 7,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "commands",
+        "items": 2,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "web",
+        "items": 1,
+        "verdict": "suspicious",
+        "flagged": [
+          1
+        ]
+      }
+    ],
+    "probec_web_scan-s2": [
+      {
+        "category": "logins",
+        "items": 5,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "commands",
+        "items": 1,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "web",
+        "items": 1,
+        "verdict": "suspicious",
+        "flagged": [
+          1
+        ]
+      }
+    ],
+    "probec_web_scan-s3": [
+      {
+        "category": "logins",
+        "items": 4,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "commands",
+        "items": 1,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "web",
+        "items": 1,
+        "verdict": "suspicious",
+        "flagged": [
+          1
+        ]
+      }
+    ],
+    "probec_web_scan-s4": [
+      {
+        "category": "logins",
+        "items": 7,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "web",
+        "items": 1,
+        "verdict": "suspicious",
+        "flagged": [
+          1
+        ]
+      }
+    ],
+    "probec_web_scan-s5": [
+      {
+        "category": "logins",
+        "items": 6,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "commands",
+        "items": 1,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "web",
+        "items": 1,
+        "verdict": "suspicious",
+        "flagged": [
+          1
+        ]
+      }
+    ],
+    "probec_web_scan-s6": [
+      {
+        "category": "logins",
+        "items": 6,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "commands",
+        "items": 1,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "web",
+        "items": 1,
+        "verdict": "suspicious",
+        "flagged": [
+          1
+        ]
+      }
+    ],
+    "probec_web_scan-s7": [
+      {
+        "category": "logins",
+        "items": 4,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "commands",
+        "items": 1,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "web",
+        "items": 1,
+        "verdict": "suspicious",
+        "flagged": [
+          1
+        ]
+      }
+    ],
+    "probec_web_scan-s8": [
+      {
+        "category": "logins",
+        "items": 8,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "commands",
+        "items": 3,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "web",
+        "items": 1,
+        "verdict": "suspicious",
+        "flagged": [
+          1
+        ]
+      }
+    ],
+    "probec_web_scan-s9": [
+      {
+        "category": "logins",
+        "items": 6,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "commands",
+        "items": 1,
+        "verdict": "routine",
+        "flagged": []
+      },
+      {
+        "category": "web",
+        "items": 1,
+        "verdict": "suspicious",
+        "flagged": [
+          1
+        ]
+      }
+    ]
+  }
+}
