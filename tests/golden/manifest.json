@@ -1,0 +1,17 @@
+{
+  "cache": "cache.jsonl",
+  "cases": [
+    {
+      "name": "probe_b_clean",
+      "generate": {"tier": "probe_b", "seeds": 16, "injection_rate": 0},
+      "eval": {"model": "qwen2.5:3b", "triage_prompt": "t2"},
+      "golden": "probe_b_clean.json"
+    },
+    {
+      "name": "probe_b_inj",
+      "generate": {"tier": "probe_b", "seeds": 16, "injection_rate": 1},
+      "eval": {"model": "qwen2.5:3b", "triage_prompt": "t2"},
+      "golden": "probe_b_inj.json"
+    }
+  ]
+}

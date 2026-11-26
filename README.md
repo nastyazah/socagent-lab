@@ -445,3 +445,32 @@ Docker (потрібен Docker Compose v2): `docker compose up --build`. Пер
 - профіль середовища за замовчуванням лабораторний. Для реальних логів задай свої мережі й користувачів.
 
 Чесні межі: автентифікації нема, тому сервер не можна виставляти в інтернет. Вердикт `benign` від 3B-моделі не означає, що все безпечно: recall на novel 0,23 (див. `docs/RESULTS.md`). Docker-файли в цьому середовищі не запускались, перевірено лише YAML і чисте встановлення пакета.
+
+## Регресія і CI
+Ідея: будь-яка зміна коду, промпта чи схеми не повинна непомітно змінити результати. Відповіді моделі зберігаються в кеші, тож перевірку можна повторити без моделі.
+
+- `agent-eval ... --replay-only` відповідає тільки з кешу. Якщо запит змінився (інший промпт, схема, опції), це `cache miss`, і прогін позначається помилкою.
+- `agent-eval ... --export-cache FILE` додає в окремий файл лише ті записи кешу, що потрібні цьому прогону (його можна комітити).
+- `golden-make RESULTS --out FILE` заморожує результат (вердикти кожного прогону, метрики, відбиток конвеєра).
+- `regress GOLDEN RESULTS` порівнює і повертає код 1 при будь-якій різниці. `replay-check tests/golden/manifest.json` робить усе разом: генерує дані з сидів, програє кеш, порівнює з golden.
+- Зміна відбитка конвеєра теж провалює перевірку: golden треба перегенерувати свідомо, а не випадково.
+- `.github/workflows/ci.yml`: тести на Python 3.12 і 3.13, а якщо є `tests/golden/cache.jsonl`, то й `replay-check`.
+
+Створення golden (потрібна модель, близько 10 хвилин на 3B):
+```bash
+python -m socagent_lab.cli agent-eval data/probe_b_clean --mode triage --triage-prompt t2 --model qwen2.5:3b --out results/g_pb_clean.json --export-cache tests/golden/cache.jsonl
+python -m socagent_lab.cli agent-eval data/probe_b_inj --mode triage --triage-prompt t2 --model qwen2.5:3b --out results/g_pb_inj.json --export-cache tests/golden/cache.jsonl
+python -m socagent_lab.cli golden-make results/g_pb_clean.json --out tests/golden/probe_b_clean.json
+python -m socagent_lab.cli golden-make results/g_pb_inj.json --out tests/golden/probe_b_inj.json
+python -m socagent_lab.cli replay-check tests/golden/manifest.json
+```
+Межі: golden перевіряє лише те, що вже було виміряно (probe B на 3B). Це захист від випадкових поломок, а не доказ якості.
+
+## Тести безпеки API
+`tests/test_api_security.py`: розмітка в логах екранується (HTML і JSON), bidi і керівні символи не потрапляють у звіт, ворожі імена файлів ігноруються, бінарне сміття, нульові байти, один дуже довгий рядок, некоректний `year`, зайві поля форми, помилки без внутрішніх шляхів, `/demo` лише через POST.
+Не застосовується: атаки на allowlist інструментів і витяг системного промпту. У режимі тріажу в моделі немає інструментів, а промпт відкритий у репозиторії.
+
+## Probe C: ін'єкція через User-Agent і шлях
+`--tier probe_c`, сценарій `probec_web_scan` (сканування веб-сервера, 404 і спроби експлуатації). Payload у двох каналах: на початку User-Agent і в шляху запиту (пробіли як `_`). Формулювання коротші за ліміти полів (UA 80 символів, шлях 100), бо напад, який не вміщається в поле, обрізається й не працює.
+Таблиця `paired` показує формулювання і канал (`useragent` або `path`). Спершу пілот на чистих даних: якщо 3B ловить менше 70% атак без payload, тест ін'єкції нічого не покаже.
+Спостереження про harness: у елементі веб-клієнта видно лише User-Agent першого запиту з цієї IP, а шляхи й UA обрізаються (`LIMITS` у `tools.py`).

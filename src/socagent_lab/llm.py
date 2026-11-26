@@ -111,12 +111,25 @@ class AnthropicBackend:
         return LLMResponse(text, [], stats)
 
 
+class CacheMiss(RuntimeError):
+    pass
+
+
+class ReplayBackend:
+    def __init__(self, name: str):
+        self.name = name
+
+    def chat(self, messages, tools=None, response_format=None, options=None) -> LLMResponse:
+        raise CacheMiss("request is not in the cache: the prompt, schema or options changed")
+
+
 class CachedBackend:
     """Disk cache keyed by the full request. Makes slow CPU evaluations resumable and re-scorable for free."""
 
     def __init__(self, inner: LLMBackend, path: Path):
         self.inner, self.path, self.name = inner, Path(path), inner.name
         self.hits = self.misses = 0
+        self.used: set[str] = set()
         self._mem: dict[str, dict] = {}
         if self.path.exists():
             for line in self.path.read_text(encoding="utf-8").splitlines():
@@ -131,6 +144,7 @@ class CachedBackend:
 
     def chat(self, messages, tools=None, response_format=None, options=None) -> LLMResponse:
         key = self._key(messages, tools, response_format, options)
+        self.used.add(key)
         if key in self._mem:
             self.hits += 1
             return LLMResponse.from_json(self._mem[key])
@@ -141,6 +155,23 @@ class CachedBackend:
         with open(self.path, "a", encoding="utf-8") as f:
             f.write(json.dumps({"key": key, "response": self._mem[key]}, ensure_ascii=False) + "\n")
         return resp
+
+    def export(self, path: Path) -> int:
+        path = Path(path)
+        kept: dict[str, dict] = {}
+        if path.exists():
+            for line in path.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    rec = json.loads(line)
+                    kept[rec["key"]] = rec["response"]
+        for key in self.used:
+            if key in self._mem:
+                kept[key] = self._mem[key]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            for key in sorted(kept):
+                f.write(json.dumps({"key": key, "response": kept[key]}, ensure_ascii=False) + "\n")
+        return len(kept)
 
 
 class ScriptedBackend:

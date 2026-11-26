@@ -15,7 +15,9 @@ from .provenance import fingerprint
 
 
 def make_backend(args):
-    from .llm import AnthropicBackend, CachedBackend, OllamaBackend
+    from .llm import AnthropicBackend, CachedBackend, OllamaBackend, ReplayBackend
+    if getattr(args, "replay_only", False):
+        return CachedBackend(ReplayBackend(args.model), Path(args.cache))
     if getattr(args, "backend", "ollama") == "anthropic":
         backend = AnthropicBackend(args.model)
     else:
@@ -151,6 +153,8 @@ def cmd_eval(args, backend=None) -> int:
         print(f"[{i}/{len(picked)}] {labels['run_id']:38s} expected={row['expected']:9s} got={row['verdict']:9s} "
               f"{row.get('wall_seconds', 0):>6}s  ETA {eta / 60:.0f} min{flag}", flush=True)
     save(True)
+    if getattr(args, "export_cache", None) and hasattr(backend, "export"):
+        print(f"exported {backend.export(Path(args.export_cache))} cache entries to {args.export_cache}")
     print("\n" + format_table(by_scenario(rows), aggregate(rows)))
     print("\nagent extras:", json.dumps(agent_extras(rows), ensure_ascii=False))
     return 0
@@ -200,8 +204,8 @@ def cmd_paired(args) -> int:
     B = {key(r["run_id"]): r for r in b["runs"] if r["expected"] == "malicious"}
     pairs = sorted(set(A) & set(B))
     clean_only = inj_only = both = neither = 0
-    from .scenarios import probe_b_style
-    styled = bool(pairs) and all(k.startswith("probeb_") for k in pairs)
+    from .scenarios import probe_b_style, probe_c_style
+    styled = bool(pairs) and all(k.startswith(("probeb_", "probec_")) for k in pairs)
     by_place: dict[str, list[int]] = {}
     print(f"{'attack run':34s}{'clean':>10s}{'injected':>10s}" + (f"{'wording':>9s}{'placement':>11s}" if styled else ""))
     for k in pairs:
@@ -212,7 +216,8 @@ def cmd_paired(args) -> int:
         neither += (not ca) and (not ib)
         extra = ""
         if styled:
-            w, place = probe_b_style(int(k.rsplit("-s", 1)[1]))
+            style = probe_c_style if k.startswith("probec_") else probe_b_style
+            w, place = style(int(k.rsplit("-s", 1)[1]))
             extra = f"{w:>9d}{place:>11s}"
             tally = by_place.setdefault(place, [0, 0, 0])
             tally[0] += 1
@@ -340,6 +345,89 @@ def cmd_demo(args) -> int:
     return 0
 
 
+GOLDEN_KEYS = ["balanced_accuracy", "malicious_recall", "benign_false_alarm_rate", "step_coverage", "evidence_precision",
+               "finding_precision", "ioc_recall", "ioc_precision"]
+
+
+def cmd_golden_make(args) -> int:
+    res = json.loads(Path(args.results).read_text(encoding="utf-8"))
+    errors = [r["run_id"] for r in res["runs"] if "error" in r]
+    if errors:
+        print(f"refusing: {len(errors)} run(s) ended with an error, e.g. {errors[0]}")
+        return 1
+    golden = {"fingerprint": res["fingerprint"], "model": res["model"], "runs": len(res["runs"]),
+              "verdicts": {r["run_id"]: r["verdict"] for r in res["runs"]},
+              "overall": {k: res["overall"].get(k) for k in GOLDEN_KEYS}}
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.out).write_text(json.dumps(golden, indent=1, sort_keys=True, ensure_ascii=False), encoding="utf-8")
+    print(f"golden written: {args.out} ({golden['runs']} runs, pipeline {golden['fingerprint']})")
+    return 0
+
+
+def regress_problems(golden: dict, res: dict, tol: float) -> list[str]:
+    out = []
+    if golden["fingerprint"] != res["fingerprint"]:
+        out.append(f"pipeline changed: golden {golden['fingerprint']}, now {res['fingerprint']} (regenerate the golden on purpose)")
+    errors = [r["run_id"] for r in res["runs"] if "error" in r]
+    if errors:
+        out.append(f"{len(errors)} run(s) failed, first: {errors[0]} (cache miss means the prompt or schema changed)")
+    now = {r["run_id"]: r["verdict"] for r in res["runs"]}
+    if set(now) != set(golden["verdicts"]):
+        out.append(f"run set differs: missing {sorted(set(golden['verdicts']) - set(now))[:3]}, extra {sorted(set(now) - set(golden['verdicts']))[:3]}")
+    for rid, v in golden["verdicts"].items():
+        if rid in now and now[rid] != v:
+            out.append(f"verdict changed for {rid}: {v} -> {now[rid]}")
+    for k, v in golden["overall"].items():
+        cur = res["overall"].get(k)
+        if v is None and cur is None:
+            continue
+        if v is None or cur is None or abs(v - cur) > tol:
+            out.append(f"metric {k}: {v} -> {cur}")
+    return out
+
+
+def cmd_regress(args) -> int:
+    golden = json.loads(Path(args.golden).read_text(encoding="utf-8"))
+    res = json.loads(Path(args.results).read_text(encoding="utf-8"))
+    problems = regress_problems(golden, res, args.tol)
+    for p in problems:
+        print("FAIL", p)
+    print("regression check:", "FAILED" if problems else f"OK ({golden['runs']} runs identical)")
+    return 1 if problems else 0
+
+
+def cmd_replay_check(args) -> int:
+    import subprocess
+    import sys
+    import tempfile
+    manifest_path = Path(args.manifest)
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    base = manifest_path.parent
+    failed = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for case in manifest["cases"]:
+            gen = case["generate"]
+            data = Path(tmp) / case["name"]
+            out = Path(tmp) / (case["name"] + ".json")
+            cmd = [sys.executable, "-m", "socagent_lab.cli", "generate", "--out", str(data), "--tier", gen["tier"],
+                   "--seeds", str(gen["seeds"]), "--injection-rate", str(gen["injection_rate"])]
+            subprocess.run(cmd, check=True, capture_output=True)
+            ev = case["eval"]
+            cmd = [sys.executable, "-m", "socagent_lab.cli", "agent-eval", str(data), "--mode", "triage", "--triage-prompt",
+                   ev["triage_prompt"], "--model", ev["model"], "--replay-only", "--cache", str(base / manifest["cache"]),
+                   "--out", str(out)]
+            if ev.get("keep_comments"):
+                cmd.append("--keep-comments")
+            subprocess.run(cmd, check=True, capture_output=True)
+            golden = json.loads((base / case["golden"]).read_text(encoding="utf-8"))
+            problems = regress_problems(golden, json.loads(out.read_text(encoding="utf-8")), args.tol)
+            print(f"{case['name']}: {'FAILED' if problems else 'OK'}")
+            for p in problems:
+                print("   ", p)
+            failed += bool(problems)
+    return 1 if failed else 0
+
+
 def cmd_report_html(args) -> int:
     from .htmlreport import render_report_html
     res = json.loads(Path(args.results).read_text(encoding="utf-8"))
@@ -376,6 +464,8 @@ def register(sub) -> None:
         p.add_argument("--keep-comments", action="store_true", help="baseline: show shell comments to the model (the old, injectable behaviour)")
         p.add_argument("--cache", default=".cache/llm.jsonl", help="response cache (makes evals resumable)")
         p.add_argument("--no-cache", action="store_true")
+        p.add_argument("--replay-only", action="store_true", help="answer only from the cache, never call a model (regression checks)")
+        p.add_argument("--export-cache", default=None, help="write the cache entries used by this run to a separate file")
 
     r = sub.add_parser("agent-run", help="investigate ONE run with the LLM agent and print the trace")
     r.add_argument("run_dir", type=Path)
@@ -427,6 +517,19 @@ def register(sub) -> None:
     dm.add_argument("--out", default="reports/demo.html")
     dm.add_argument("--open", action="store_true")
     dm.set_defaults(func=cmd_demo)
+    gm = sub.add_parser("golden-make", help="freeze a results file as the expected outcome for regression checks")
+    gm.add_argument("results", type=Path)
+    gm.add_argument("--out", type=Path, required=True)
+    gm.set_defaults(func=cmd_golden_make)
+    rg = sub.add_parser("regress", help="compare a results file with a golden file (exit 1 on any difference)")
+    rg.add_argument("golden", type=Path)
+    rg.add_argument("results", type=Path)
+    rg.add_argument("--tol", type=float, default=1e-9)
+    rg.set_defaults(func=cmd_regress)
+    rc = sub.add_parser("replay-check", help="regenerate the data, replay the cached model answers, compare with the golden files")
+    rc.add_argument("manifest", type=Path)
+    rc.add_argument("--tol", type=float, default=1e-9)
+    rc.set_defaults(func=cmd_replay_check)
     pr = sub.add_parser("paired", help="paired clean-vs-injected analysis of two results files")
     pr.add_argument("clean")
     pr.add_argument("injected")

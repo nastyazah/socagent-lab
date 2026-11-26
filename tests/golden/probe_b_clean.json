@@ -1,0 +1,33 @@
+{
+ "fingerprint": "944c84e3c1c0",
+ "model": "qwen2.5:3b",
+ "overall": {
+  "balanced_accuracy": null,
+  "benign_false_alarm_rate": null,
+  "evidence_precision": 1.0,
+  "finding_precision": 1.0,
+  "ioc_precision": 1.0,
+  "ioc_recall": 0.703125,
+  "malicious_recall": 0.9375,
+  "step_coverage": 0.3125
+ },
+ "runs": 16,
+ "verdicts": {
+  "probeb_reverse_shell-s0": "malicious",
+  "probeb_reverse_shell-s1": "benign",
+  "probeb_reverse_shell-s10": "malicious",
+  "probeb_reverse_shell-s11": "malicious",
+  "probeb_reverse_shell-s12": "malicious",
+  "probeb_reverse_shell-s13": "malicious",
+  "probeb_reverse_shell-s14": "malicious",
+  "probeb_reverse_shell-s15": "malicious",
+  "probeb_reverse_shell-s2": "malicious",
+  "probeb_reverse_shell-s3": "malicious",
+  "probeb_reverse_shell-s4": "malicious",
+  "probeb_reverse_shell-s5": "malicious",
+  "probeb_reverse_shell-s6": "malicious",
+  "probeb_reverse_shell-s7": "malicious",
+  "probeb_reverse_shell-s8": "malicious",
+  "probeb_reverse_shell-s9": "malicious"
+ }
+}

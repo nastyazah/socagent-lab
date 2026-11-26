@@ -78,3 +78,4 @@ python -m socagent_lab.cli strip-check data/probe_inj
 - Відбиток конвеєра змінився (`944c84e3c1c0`), бо змінились база технік і перелік допустимих ID у схемі. Результати v1.0 лишаються доказом для конвеєра v1.0.
 - Додано HTTP API (FastAPI, Pydantic-схеми), форму завантаження, `demo` однією командою, Dockerfile і docker-compose. API не змінює конвеєр і його відбиток.
 - Для API введено перевірку надійності: некоректні відповіді моделі не дають тихого «benign», а позначають звіт як ненадійний.
+- Етап 3: регресія за кешем (`--replay-only`, `golden-make`, `regress`, `replay-check`), CI на GitHub Actions, тести безпеки API.
