@@ -79,3 +79,6 @@ python -m socagent_lab.cli strip-check data/probe_inj
 - Додано HTTP API (FastAPI, Pydantic-схеми), форму завантаження, `demo` однією командою, Dockerfile і docker-compose. API не змінює конвеєр і його відбиток.
 - Для API введено перевірку надійності: некоректні відповіді моделі не дають тихого «benign», а позначають звіт як ненадійний.
 - Етап 3: регресія за кешем (`--replay-only`, `golden-make`, `regress`, `replay-check`), CI на GitHub Actions, тести безпеки API.
+- Probe C виявив другий канал ін'єкції: User-Agent (1 з 8 спіймано з payload) і шлях (6 з 8), при 16 з 16 без payload; 9:0, p = 0,004.
+- Додано захист v4 (`scrub_prose`, `canonical_ua`, детерміновані знахідки `injection_attempt`) і набір probe D з очікуваннями, записаними до оцінки.
+- Виправлення помилки в одному з моїх попередніх тверджень: рядок `crontab ... REPLACE` таки потрапляє до моделі як елемент категорії «accounts» (не потрапляють лише BEGIN/END EDIT). Тож те, що крок «crontab замінено» лишається непокритим, це рішення моделі, а не прогалина harness'а.

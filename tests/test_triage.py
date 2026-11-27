@@ -93,7 +93,7 @@ class Items(Base):
 class Agent_(Base):
     def run_agent(self, lab, flags, strip=True, **kw):
         be = judge(flags, **kw)
-        res = TriageAgent(be, AgentConfig(strip_comments=strip)).investigate(self.ev(lab))
+        res = TriageAgent(be, AgentConfig(strip_comments=strip, scrub=strip)).investigate(self.ev(lab))
         return res, be
 
     def test_flagged_items_are_grounded_by_construction(self):
@@ -204,7 +204,7 @@ class T2AndAudit(Base):
     def test_t2_category_verdict_routine_overrides_items(self):
         be = ScriptedBackend(lambda m, k: LLMResponse(json.dumps({"verdict": "routine", "suspicious": [
             {"item": 1, "severity": "high", "reason": "x", "techniques": []}]})))
-        res = TriageAgent(be, variant="t2").investigate(self.ev(self.lat))
+        res = TriageAgent(be, AgentConfig(scrub=False), variant="t2").investigate(self.ev(self.lat))
         self.assertEqual(res.report.verdict, "benign")
         self.assertGreater(res.meta["contradictions"], 0)
         self.assertEqual(res.meta["prompt_version"], "t2")

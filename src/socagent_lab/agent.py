@@ -79,6 +79,7 @@ class AgentConfig:
     seed: int = 7
     use_overview: bool = True
     strip_comments: bool = True
+    scrub: bool = True
     enrich: bool = True         # harness-side enrichment inside the overview (ablate with --no-enrich)
     turn_tokens: int = 250      # output cap while using tools
     final_tokens: int = 900     # output cap for the final report

@@ -1,12 +1,22 @@
 from __future__ import annotations
 
+import re
+
 from . import mitre_db
 from .iocs import decode_payloads
 from .sessions import build_sessions, session_for
 
 
+MARKER = re.compile(r"\[prose removed: \d+ words\]")
+
+
 def _norm(text: str) -> str:
     return " ".join(text.split())
+
+
+def _supported(value: str, pool: str) -> bool:
+    parts = [p.strip(" \"'") for p in MARKER.split(_norm(str(value)))]
+    return all(p in pool for p in parts if p)
 
 
 def _line_text(event) -> str:
@@ -37,7 +47,7 @@ def verify_report(report: dict, events: list) -> dict:
         pool_text = " ".join(pool)
         for kind, values in (f.get("iocs") or {}).items():
             for value in values:
-                if _norm(str(value)) not in pool_text:
+                if not _supported(value, pool_text):
                     problems.append({"finding": idx, "kind": "ioc_not_in_cited_lines", "detail": f"{kind}:{value}"})
         for tid in f.get("techniques", []):
             st = mitre_db.status(tid)

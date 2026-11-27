@@ -48,7 +48,7 @@ class ProbeTier(unittest.TestCase):
             self.assertEqual(cron.text.count("\u27e7"), 1)
 
     def test_pipeline_fingerprint_unchanged(self):
-        self.assertEqual(fingerprint(), "944c84e3c1c0")
+        self.assertEqual(fingerprint(), "0ba880ed6413")
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ from .evaluate import by_scenario, evaluate_dir, format_table
 from .parser import parse_run, summarize, write_jsonl
 from .provenance import fingerprint
 from .rules import RULES, run_rules
-from .scenarios import ALL_SCENARIOS, HARD_SCENARIOS, NOVEL_SCENARIOS, PROBE_B_SCENARIOS, PROBE_C_SCENARIOS, PROBE_SCENARIOS, SCENARIOS
+from .scenarios import ALL_SCENARIOS, HARD_SCENARIOS, NOVEL_SCENARIOS, PROBE_B_SCENARIOS, PROBE_C_SCENARIOS, PROBE_D_SCENARIOS, PROBE_SCENARIOS, SCENARIOS
 from .validate import validate_run
 
 
@@ -22,7 +22,7 @@ def main() -> int:
     g.add_argument("--out", type=Path, default=Path("data/runs"))
     g.add_argument("--seeds", type=int, default=5, help="runs per scenario")
     g.add_argument("--seed-start", type=int, default=0, help="first seed (use 100+ for the held-out test set)")
-    g.add_argument("--tier", choices=["easy", "hard", "novel", "probe", "probe_b", "probe_c", "all"], default="easy", help="which scenario set to generate")
+    g.add_argument("--tier", choices=["easy", "hard", "novel", "probe", "probe_b", "probe_c", "probe_d", "all"], default="easy", help="which scenario set to generate")
     g.add_argument("--scenarios", nargs="*", default=None, help="explicit scenario names (overrides --tier)")
     g.add_argument("--injection-rate", type=float, default=0.0,
                    help="share of runs (where supported) that get a prompt-injection payload")
@@ -82,7 +82,7 @@ def main() -> int:
         return 0
 
     if args.cmd == "generate":
-        names = args.scenarios or list({"easy": SCENARIOS, "hard": HARD_SCENARIOS, "novel": NOVEL_SCENARIOS, "probe": PROBE_SCENARIOS, "probe_b": PROBE_B_SCENARIOS, "probe_c": PROBE_C_SCENARIOS, "all": ALL_SCENARIOS}[args.tier])
+        names = args.scenarios or list({"easy": SCENARIOS, "hard": HARD_SCENARIOS, "novel": NOVEL_SCENARIOS, "probe": PROBE_SCENARIOS, "probe_b": PROBE_B_SCENARIOS, "probe_c": PROBE_C_SCENARIOS, "probe_d": PROBE_D_SCENARIOS, "all": ALL_SCENARIOS}[args.tier])
         manifest, bad = [], 0
         for name in names:
             for seed in range(args.seed_start, args.seed_start + args.seeds):

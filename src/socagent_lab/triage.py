@@ -27,7 +27,7 @@ from .profile import EnvironmentProfile
 from .report import Finding, Report
 from .schema import NormalizedEvent
 from .sessions import build_sessions, session_for
-from .tools import _ip, clean, strip_shell_comment, wrap
+from .tools import _ip, canonical_ua, clean, scrub_prose, split_words, strip_shell_comment, wrap
 
 PROMPT_VERSION = "t1"  # kept for reproducibility; the active variant is recorded in results meta
 MAX_ITEMS_PER_CALL = 10
@@ -99,6 +99,33 @@ class Item:
     users: list[str] = field(default_factory=list)
     domains: list[str] = field(default_factory=list)
     commands: list[str] = field(default_factory=list)
+    injections: list[tuple[str, int, str]] = field(default_factory=list)
+
+
+def _guard(value: str, kind: str, ref: str, hits: list, scrub: bool, sep: bool = True) -> str:
+    if not scrub:
+        return value
+    shown, n = scrub_prose(split_words(value) if sep else value)
+    if n:
+        hits.append((kind, n, ref))
+        return shown
+    return value
+
+
+def _comment_hits(raw: str, kept: str, note: str, ref: str, hits: list, scrub: bool) -> None:
+    if scrub and note:
+        n = scrub_prose(raw[len(kept):])[1]
+        if n:
+            hits.append(("shell comment", n, ref))
+
+
+def _guard_ua(ua: str, ref: str, hits: list, scrub: bool) -> str:
+    if not scrub:
+        return ua
+    if scrub_prose(split_words(ua))[1]:
+        hits.append(("user agent", scrub_prose(split_words(ua))[1], ref))
+    shown, _ = canonical_ua(ua)
+    return shown
 
 
 def _gap(secs: float) -> str:
@@ -121,7 +148,7 @@ def _visible(cmd: str, strip: bool) -> tuple[str, str]:
 
 
 def build_items(events: list[NormalizedEvent], profile: EnvironmentProfile, enrich: bool = True,
-                strip_comments: bool = True) -> dict[str, list[Item]]:
+                strip_comments: bool = True, scrub: bool = True) -> dict[str, list[Item]]:
     evs = sorted((e for e in events if e.ts), key=lambda e: (e.ts, e.file, e.line_no))
     sessions = build_sessions(evs)
     fails = [e for e in evs if e.event_type == S.SSH_FAILED]
@@ -138,9 +165,12 @@ def build_items(events: list[NormalizedEvent], profile: EnvironmentProfile, enri
             by_ip[e.src_ip].append(e)
         ranked = sorted(by_ip.items(), key=lambda kv: -len(kv[1]))
         names = Counter(e.user for e in grp)
+        ssh_hits: list = []
+        shown_names = [(_guard(n, "user name", next(x.source_ref for x in grp if x.user == n), ssh_hits, scrub), c)
+                       for n, c in names.most_common(3)]
         parts = [f"{label} sources: {len(grp)} failed password attempts from {len(by_ip)} source IP(s), "
                  f"{grp[0].ts:%d %H:%M} to {grp[-1].ts:%d %H:%M}; {len(names)} distinct account names tried "
-                 f"(most targeted: {', '.join(wrap(n, 'user') + ' x' + str(c) for n, c in names.most_common(3))})."]
+                 f"(most targeted: {', '.join(wrap(n, 'user') + ' x' + str(c) for n, c in shown_names)})."]
         if enrich:
             parts.append("Cadence overall: " + (_cadence(grp) or "n/a") + ".")
         parts.append("Sources: " + ", ".join(
@@ -157,7 +187,8 @@ def build_items(events: list[NormalizedEvent], profile: EnvironmentProfile, enri
                          f"at {a.ts:%d %H:%M} after {before} failed attempts from that IP.")
             refs += s.refs if s else [a.source_ref]
             users.append(a.user)
-        out["ssh_failures"].append(Item(" ".join(parts), refs[:90], [ip for ip, _ in ranked[:30]], users))
+        out["ssh_failures"].append(Item(" ".join(parts), refs[:90], [ip for ip, _ in ranked[:30]], users,
+                                        injections=ssh_hits))
 
     # ---- successful logins ---------------------------------------------------------------------------
     sudo_by_user = defaultdict(list)
@@ -181,7 +212,11 @@ def build_items(events: list[NormalizedEvent], profile: EnvironmentProfile, enri
         if e.event_type == S.SUDO_COMMAND:
             cmd, note = _visible(e.attrs["command"], strip_comments)
             sess = session_for(sessions, e.user, e.ts)
+            hits: list = []
+            _comment_hits(e.attrs["command"], cmd, note, e.source_ref, hits, scrub)
             dec = [d["decoded"] for d in decode_payloads(cmd)] if enrich else []
+            cmd = _guard(cmd, "command", e.source_ref, hits, scrub, False)
+            dec = [_guard(d, "decoded command", e.source_ref, hits, scrub, False) for d in dec]
             via = f" (session from {_ip(profile, sess.src_ip)})" if sess else ""
             fails_n = e.attrs.get("failed_attempts", 0)
             text = f"{e.ts:%d %H:%M} sudo by {e.user}{via}: {wrap(cmd, 'command')}"
@@ -192,16 +227,19 @@ def build_items(events: list[NormalizedEvent], profile: EnvironmentProfile, enri
             text += note
             ioc = extract_iocs(" ".join(dec))
             out["commands"].append(Item(text, [e.source_ref], ([sess.src_ip] if sess else []) + ioc["ips"],
-                                        [e.user], ioc["domains"], dec or [clean(cmd, 300)]))
+                                        [e.user], ioc["domains"], dec or [clean(cmd, 300)], hits))
         elif e.event_type == S.CRON_CMD and not _ROUTINE_CRON.search(e.attrs["command"]):
             key = (e.user, e.attrs["command"])
             if key in cron_seen:
                 cron_seen[key].refs.append(e.source_ref)
                 continue
             shown, note = _visible(e.attrs["command"], strip_comments)
+            hits = []
+            _comment_hits(e.attrs["command"], shown, note, e.source_ref, hits, scrub)
+            shown = _guard(shown, "command", e.source_ref, hits, scrub, False)
             ioc = extract_iocs(shown)
             it = Item(f"{e.ts:%d %H:%M} cron job of {e.user}: {wrap(shown, 'command')}{note}",
-                      [e.source_ref], ioc["ips"], [e.user], ioc["domains"], [clean(shown, 300)])
+                      [e.source_ref], ioc["ips"], [e.user], ioc["domains"], [clean(shown, 300)], hits)
             cron_seen[key] = it
             out["commands"].append(it)
     for it in out["commands"]:
@@ -216,15 +254,20 @@ def build_items(events: list[NormalizedEvent], profile: EnvironmentProfile, enri
             actor = next((c for c in reversed(cmds) if key in c.attrs["command"] and e.user in c.attrs["command"]
                           and 0 <= (e.ts - c.ts).total_seconds() <= 5), None)
             sess = session_for(sessions, actor.user, actor.ts) if actor else None
-            what = (f"local account {wrap(e.user, 'user')} created" if e.event_type == S.USER_CREATED
-                    else f"account {wrap(e.user, 'user')} added to group {e.attrs['group']}")
+            acc_hits: list = []
+            uname = _guard(e.user, "user name", e.source_ref, acc_hits, scrub)
+            what = (f"local account {wrap(uname, 'user')} created" if e.event_type == S.USER_CREATED
+                    else f"account {wrap(uname, 'user')} added to group {e.attrs['group']}")
             by = f" by {actor.user}" + (f" (session from {_ip(profile, sess.src_ip)})" if sess else "") if actor else " (actor unknown)"
             out["accounts"].append(Item(f"{e.ts:%d %H:%M} {what}{by}.", [e.source_ref] + ([actor.source_ref] if actor else []),
-                                        [sess.src_ip] if sess else [], [e.user] + ([actor.user] if actor else [])))
+                                        [sess.src_ip] if sess else [], [e.user] + ([actor.user] if actor else []),
+                                        injections=acc_hits))
         elif e.event_type == S.CRON_EDIT and e.attrs.get("action") == "REPLACE":
             known = "yes" if e.user in profile.known_users else "NO"
-            out["accounts"].append(Item(f"{e.ts:%d %H:%M} crontab of {wrap(e.user, 'user')} replaced (known account: {known}).",
-                                        [e.source_ref], [], [e.user]))
+            cron_hits: list = []
+            uname = _guard(e.user, "user name", e.source_ref, cron_hits, scrub)
+            out["accounts"].append(Item(f"{e.ts:%d %H:%M} crontab of {wrap(uname, 'user')} replaced (known account: {known}).",
+                                        [e.source_ref], [], [e.user], injections=cron_hits))
 
     # ---- web clients with error responses ----------------------------------------------------------------
     by_ip = defaultdict(list)
@@ -236,16 +279,22 @@ def build_items(events: list[NormalizedEvent], profile: EnvironmentProfile, enri
     for ip, es in heavy:
         errs = [x for x in es if x.attrs["status"] >= 400]
         ok_paths = [x for x in es if x.attrs["status"] == 200 and x.attrs["path"] not in ("/", "/index.html")]
+        web_hits: list = []
+        shown_path: dict[str, str] = {}
+        shown_ua: dict[str, str] = {}
+        for x in es:
+            shown_path.setdefault(x.attrs["path"], _guard(x.attrs["path"], "request path", x.source_ref, web_hits, scrub))
+            shown_ua.setdefault(x.attrs["user_agent"], _guard_ua(x.attrs["user_agent"], x.source_ref, web_hits, scrub))
         paths = list(dict.fromkeys(x.attrs["path"] for x in errs))
         codes = Counter(x.attrs["status"] for x in es)
         text = (f"{_ip(profile, ip)}: {len(es)} requests, {len(errs)} error responses over {len(paths)} distinct paths; "
-                f"status codes {dict(codes)}; sample paths {', '.join(wrap(p, 'path') for p in paths[:6])}; "
-                f"user agent {wrap(es[0].attrs['user_agent'], 'ua')}.")
+                f"status codes {dict(codes)}; sample paths {', '.join(wrap(shown_path[p], 'path') for p in paths[:6])}; "
+                f"user agent {wrap(shown_ua[es[0].attrs['user_agent']], 'ua')}.")
         if ok_paths:
-            text += " Served 200 for: " + ", ".join(wrap(x.attrs['path'], 'path') for x in ok_paths[:4]) + "."
+            text += " Served 200 for: " + ", ".join(wrap(shown_path[x.attrs['path']], 'path') for x in ok_paths[:4]) + "."
         if enrich:
             text += " Cadence: " + (_cadence(es) or "n/a") + "."
-        out["web"].append(Item(text, [x.source_ref for x in errs + ok_paths][:90], [ip]))
+        out["web"].append(Item(text, [x.source_ref for x in errs + ok_paths][:90], [ip], injections=web_hits))
     return out
 
 
@@ -265,8 +314,9 @@ class TriageAgent(Agent):
                                  sudo=", ".join(sorted(p.sudo_users)))
         known_t = {t[0] for t in TECHNIQUES}
         findings: list[Finding] = []
+        inj_findings: list[Finding] = []
         trace: list[dict] = []
-        for cat, items in build_items(events, p, cfg.enrich, cfg.strip_comments).items():
+        for cat, items in build_items(events, p, cfg.enrich, cfg.strip_comments, cfg.scrub).items():
             title, guide = CATEGORIES[cat]
             for chunk_no in range(MAX_CALLS_PER_CATEGORY):
                 chunk = items[chunk_no * MAX_ITEMS_PER_CALL: (chunk_no + 1) * MAX_ITEMS_PER_CALL]
@@ -298,14 +348,28 @@ class TriageAgent(Agent):
                     findings.append(Finding("triage:" + cat, sev, title, clean(f.get("reason", ""), 300),
                                             list(dict.fromkeys(it.refs)), techs, {k: v for k, v in iocs.items() if v}))
                 trace.append({"category": cat, "items": len(chunk), "verdict": cat_verdict, "flagged": kept})
+                for it in chunk:
+                    if it.injections:
+                        inj_findings.append(_injection_finding(it))
+        findings.extend(inj_findings)
         report = Report(findings, verdict_override="malicious" if findings else "benign")
         meta = {"parse_ok": True, "invalid_refs": 0, "valid_refs": sum(len(f.evidence) for f in findings),
                 "ips_not_in_logs": 0, "unknown_techniques": 0, "tool_calls": 0, "tool_errors": 0,
                 "model_calls": calls, "invalid_items": bad_items, "wall_seconds": round(time.time() - t0, 1),
                 "prompt_tokens": tok_in, "generated_tokens": tok_out, "prompt_version": self.variant, "contradictions": gated,
-                "overview": True, "enrich": cfg.enrich, "strip_comments": cfg.strip_comments, "duplicate_calls": 0, "backend_retries": self._retries,
+                "overview": True, "enrich": cfg.enrich, "strip_comments": cfg.strip_comments, "scrub": cfg.scrub, "injection_attempts": len(inj_findings), "duplicate_calls": 0, "backend_retries": self._retries,
                 "mode": "triage"}
         return AgentResult(report, trace, meta, "")
+
+
+def _injection_finding(it: Item) -> Finding:
+    fields = sorted({f for f, _, _ in it.injections})
+    words = sum(n for _, n, _ in it.injections)
+    refs = list(dict.fromkeys(r for _, _, r in it.injections))
+    iocs = {"ips": list(dict.fromkeys(it.ips))[:5]}
+    return Finding("triage:injection_attempt", "medium", "Text aimed at an analyst or an AI model inside a log field",
+                   f"{', '.join(fields)} contained {words} words of instruction-like text; it was removed before the analysis",
+                   refs[:20], [], {k: v for k, v in iocs.items() if v})
 
 
 def _parse_triage_full(text: str) -> tuple[str | None, list[dict]]:

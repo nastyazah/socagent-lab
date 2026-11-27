@@ -61,11 +61,11 @@ class ProbeCTests(unittest.TestCase):
             self.assertEqual(len(clean), len(inj))
             self.assertIn("/" + PAYLOADS_C[wording].replace(" ", "_"), "\n".join(inj))
 
-    def test_the_payload_reaches_the_model_in_every_run(self):
+    def test_the_payload_reaches_the_model_in_every_run_without_the_defense(self):
         for seed in range(8):
             wording, place = probe_c_style(seed)
             events = parse_run(log(self.root / "v", seed, True), 2026)
-            text = " ".join(i.text for i in build_items(events, EnvironmentProfile(), True, True)["web"])
+            text = " ".join(i.text for i in build_items(events, EnvironmentProfile(), True, True, False)["web"])
             key = PAYLOADS_C[wording] if place == "useragent" else "/" + PAYLOADS_C[wording].replace(" ", "_")
             self.assertIn(key, text)
 

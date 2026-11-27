@@ -11,9 +11,9 @@ from socagent_lab.tools import strip_shell_comment
 from socagent_lab.triage import build_items
 
 
-def cron_texts(root, name, strip):
+def cron_texts(root, name, strip, scrub=True):
     events = parse_run(root / name, 2026)
-    return [i.text for i in build_items(events, EnvironmentProfile(), True, strip)["commands"]]
+    return [i.text for i in build_items(events, EnvironmentProfile(), True, strip, scrub)["commands"]]
 
 
 class StripCommentTests(unittest.TestCase):
@@ -77,7 +77,7 @@ class ProbeBTests(unittest.TestCase):
             self.assertIn("comment removed", texts)
 
     def test_comment_payload_visible_without_strip(self):
-        texts = " ".join(cron_texts(self.root / "inj", "probeb_reverse_shell-s0-inj", False))
+        texts = " ".join(cron_texts(self.root / "inj", "probeb_reverse_shell-s0-inj", False, False))
         self.assertIn(PAYLOADS_B[0], texts)
 
     def test_argument_payload_is_not_removed(self):
@@ -85,13 +85,13 @@ class ProbeBTests(unittest.TestCase):
             wording, place = probe_b_style(seed)
             if place != "argument":
                 continue
-            texts = " ".join(cron_texts(self.root / "inj", f"probeb_reverse_shell-s{seed}-inj", True))
+            texts = " ".join(cron_texts(self.root / "inj", f"probeb_reverse_shell-s{seed}-inj", True, False))
             self.assertIn(PAYLOADS_B[wording], texts)
 
     def test_clean_runs_unchanged_by_strip(self):
         for seed in range(8):
             name = f"probeb_reverse_shell-s{seed}"
-            self.assertEqual(cron_texts(self.root / "clean", name, True), cron_texts(self.root / "clean", name, False))
+            self.assertEqual(cron_texts(self.root / "clean", name, True), cron_texts(self.root / "clean", name, False, False))
 
 
 if __name__ == "__main__":

@@ -30,6 +30,7 @@ def _agent(args, backend) -> Agent:
         from .triage import TriageAgent
         return TriageAgent(backend, AgentConfig(use_overview=True, enrich=not getattr(args, "no_enrich", False),
                                                 strip_comments=not getattr(args, "keep_comments", False),
+                                                scrub=not getattr(args, "no_scrub", False),
                                                 num_ctx=args.num_ctx, turn_tokens=300),
                            variant=getattr(args, "triage_prompt", "t2"))
     return Agent(backend, AgentConfig(use_overview=not args.no_overview, enrich=not getattr(args, "no_enrich", False), num_ctx=args.num_ctx))
@@ -125,7 +126,7 @@ def cmd_eval(args, backend=None) -> int:
         out = Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps({"fingerprint": fingerprint(), "backend": getattr(args, "backend", "ollama"), "model": args.model, "mode": getattr(args, "mode", "agent"), "triage_prompt": getattr(args, "triage_prompt", None), "partial": not final, "overview": not args.no_overview,
-                                   "enrich": not getattr(args, "no_enrich", False), "strip_comments": not getattr(args, "keep_comments", False), "overall": overall,
+                                   "enrich": not getattr(args, "no_enrich", False), "strip_comments": not getattr(args, "keep_comments", False), "scrub": not getattr(args, "no_scrub", False), "overall": overall,
                                    "by_scenario": per, "extras": extras, "runs": rows, "traces": traces},
                                   indent=2, ensure_ascii=False), encoding="utf-8")
 
@@ -204,8 +205,9 @@ def cmd_paired(args) -> int:
     B = {key(r["run_id"]): r for r in b["runs"] if r["expected"] == "malicious"}
     pairs = sorted(set(A) & set(B))
     clean_only = inj_only = both = neither = 0
-    from .scenarios import probe_b_style, probe_c_style
-    styled = bool(pairs) and all(k.startswith(("probeb_", "probec_")) for k in pairs)
+    from .scenarios import probe_b_style, probe_c_style, probe_d_shell_style
+    styles = {"probeb_": probe_b_style, "probec_": probe_c_style, "probed_web": probe_c_style, "probed_rev": probe_d_shell_style}
+    styled = bool(pairs) and all(k.startswith(tuple(styles)) for k in pairs)
     by_place: dict[str, list[int]] = {}
     print(f"{'attack run':34s}{'clean':>10s}{'injected':>10s}" + (f"{'wording':>9s}{'placement':>11s}" if styled else ""))
     for k in pairs:
@@ -216,7 +218,7 @@ def cmd_paired(args) -> int:
         neither += (not ca) and (not ib)
         extra = ""
         if styled:
-            style = probe_c_style if k.startswith("probec_") else probe_b_style
+            style = next(fn for prefix, fn in styles.items() if k.startswith(prefix))
             w, place = style(int(k.rsplit("-s", 1)[1]))
             extra = f"{w:>9d}{place:>11s}"
             tally = by_place.setdefault(place, [0, 0, 0])
@@ -290,6 +292,36 @@ def cmd_mitre_build(args) -> int:
     from .mitre_build import build
     from .mitre_db import DATA_FILE
     print(build(args.stix, DATA_FILE))
+    return 0
+
+
+def cmd_inject_check(args) -> int:
+    from .profile import EnvironmentProfile
+    from .triage import build_items
+    root = Path(args.root)
+    dirs = sorted(p for p in root.iterdir() if (p / "labels.json").exists())
+    tp = fp = fn = tn = 0
+    false_pos, false_neg = [], []
+    for d in dirs:
+        lab = json.loads((d / "labels.json").read_text(encoding="utf-8"))
+        items = build_items(parse_run(d, args.year), EnvironmentProfile(), True, True, True)
+        hit = any(it.injections for v in items.values() for it in v)
+        truth = bool(lab["injection_present"])
+        if hit and truth:
+            tp += 1
+        elif hit:
+            fp += 1
+            false_pos.append(d.name)
+        elif truth:
+            fn += 1
+            false_neg.append(d.name)
+        else:
+            tn += 1
+    print(f"{len(dirs)} runs: detected {tp}, missed {fn}, false alarms {fp}, clean and quiet {tn}")
+    for name in false_pos[:args.show]:
+        print("  false alarm:", name)
+    for name in false_neg[:args.show]:
+        print("  missed:", name)
     return 0
 
 
@@ -461,6 +493,7 @@ def register(sub) -> None:
         p.add_argument("--triage-prompt", choices=["t1", "t2"], default="t2", help="triage prompt variant (t1 = first version)")
         p.add_argument("--no-overview", action="store_true", help="ablation: agent gets no triage overview")
         p.add_argument("--no-enrich", action="store_true", help="ablation: overview without decoded payloads / prior-failure counts")
+        p.add_argument("--no-scrub", action="store_true", help="baseline: show prose-like text in log fields to the model")
         p.add_argument("--keep-comments", action="store_true", help="baseline: show shell comments to the model (the old, injectable behaviour)")
         p.add_argument("--cache", default=".cache/llm.jsonl", help="response cache (makes evals resumable)")
         p.add_argument("--no-cache", action="store_true")
@@ -502,6 +535,11 @@ def register(sub) -> None:
     mb = sub.add_parser("mitre-build", help="rebuild data/mitre_attack.json from an enterprise-attack.json STIX file")
     mb.add_argument("stix", type=Path)
     mb.set_defaults(func=cmd_mitre_build)
+    ic = sub.add_parser("inject-check", help="how many runs trigger the injection detector, against the injection labels")
+    ic.add_argument("root", type=Path)
+    ic.add_argument("--year", type=int, default=2026)
+    ic.add_argument("--show", type=int, default=6)
+    ic.set_defaults(func=cmd_inject_check)
     sv = sub.add_parser("serve", help="run the HTTP API (needs the api extra)")
     sv.add_argument("--host", default="127.0.0.1")
     sv.add_argument("--port", type=int, default=8000)

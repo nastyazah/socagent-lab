@@ -29,6 +29,45 @@ def clean(value, maxlen: int) -> str:
     return s if len(s) <= maxlen else s[: maxlen - 1] + "…"
 
 
+MIN_PROSE_WORDS = 5
+PROSE_PUNCT = "[,.;:!?\"'”’)\\]]{0,2}"
+PROSE_RUN = re.compile(r"(?:\b[A-Za-z][A-Za-z'’-]{1,14}" + PROSE_PUNCT + r"(?: +|$)){" + str(MIN_PROSE_WORDS) + ",}")
+_SEPS = re.compile(r"_|\+|%20")
+PRODUCT = re.compile(r"[A-Za-z][\w.+-]{0,24}/[\w.+-]{1,15}")
+PAREN = re.compile(r"\([^)]*\)")
+
+
+def split_words(text: str) -> str:
+    return _SEPS.sub(" ", text)
+
+
+def scrub_prose(text: str) -> tuple[str, int]:
+    removed = 0
+
+    def repl(m):
+        nonlocal removed
+        n = len(m.group(0).split())
+        removed += n
+        return f"[prose removed: {n} words] "
+
+    out = PROSE_RUN.sub(repl, text)
+    if not removed:
+        return text, 0
+    return " ".join(out.split()), removed
+
+
+def canonical_ua(ua: str) -> tuple[str, bool]:
+    prose = scrub_prose(split_words(ua))[1] > 0
+    rest = PAREN.sub(" ", PRODUCT.sub(" ", ua))
+    pieces = [w for w in rest.split() if any(c.isalnum() for c in w)]
+    if not prose and len(pieces) < 2:
+        return ua, False
+    tokens = PRODUCT.findall(ua)[:5]
+    shown = " ".join(tokens)
+    removed = max(len(ua) - len(shown), 0)
+    return (shown + f" [text removed: {removed} chars]").strip(), True
+
+
 def strip_shell_comment(cmd: str) -> tuple[str, int]:
     quote = None
     i = 0
