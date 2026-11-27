@@ -8,6 +8,7 @@ import re
 import tempfile
 import threading
 import time
+import zlib
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,6 +19,7 @@ from pydantic import BaseModel
 
 from . import mitre_db
 from .agent import AgentConfig, AgentError
+from .coverage import coverage_report
 from .generate import generate_run
 from .htmlreport import render_report_html
 from .parser import parse_run
@@ -59,12 +61,21 @@ class VerifyOut(BaseModel):
     problems: list[ProblemOut]
 
 
+class CoverageOut(BaseModel):
+    lines: int
+    understood_lines: int
+    files: dict
+
+
 class InvestigateOut(BaseModel):
     run_id: str
     model: str
     pipeline: str
     attack_version: str | None
     events: int
+    items_total: int
+    items_judged: int
+    coverage: CoverageOut
     model_calls: int
     seconds: float
     reliable: bool
@@ -90,6 +101,7 @@ class Settings:
     host: str | None = None
     timeout: float = 600.0
     max_upload_mb: int = 10
+    max_unpacked_mb: int = 50
     num_ctx: int = 8192
 
     @staticmethod
@@ -99,6 +111,7 @@ class Settings:
             host=os.environ.get("OLLAMA_HOST") or None,
             timeout=float(os.environ.get("SOCAGENT_LLM_TIMEOUT", "600")),
             max_upload_mb=int(os.environ.get("SOCAGENT_MAX_UPLOAD_MB", "10")),
+            max_unpacked_mb=int(os.environ.get("SOCAGENT_MAX_UNPACKED_MB", "50")),
             num_ctx=int(os.environ.get("SOCAGENT_NUM_CTX", "8192")),
         )
 
@@ -179,7 +192,26 @@ def _parse_profile(internal_nets: str | None, known_users: str | None, sudo_user
     return EnvironmentProfile(nets, known, sudo), custom
 
 
-def _save_uploads(files: dict[str, UploadFile | None], dest: Path, limit: int) -> None:
+def _unpack(data: bytes, cap: int) -> bytes:
+    if data[:2] != b"\x1f\x8b":
+        return data
+    out = bytearray()
+    rest = data
+    try:
+        while rest:
+            d = zlib.decompressobj(16 + zlib.MAX_WBITS)
+            out += d.decompress(rest, cap + 1 - len(out))
+            if len(out) > cap or d.unconsumed_tail:
+                raise HTTPException(413, f"the file is larger than {cap // (1024 * 1024)} MB after unpacking")
+            if not d.eof:
+                raise HTTPException(422, "the gzip file is truncated")
+            rest = d.unused_data
+    except zlib.error:
+        raise HTTPException(422, "the file is not a valid gzip archive")
+    return bytes(out)
+
+
+def _save_uploads(files: dict[str, UploadFile | None], dest: Path, limit: int, unpacked_limit: int = 50 * 1024 * 1024) -> None:
     total = 0
     saved = 0
     for field, fname in LOG_FILES.items():
@@ -190,6 +222,7 @@ def _save_uploads(files: dict[str, UploadFile | None], dest: Path, limit: int) -
         total += len(data)
         if total > limit:
             raise HTTPException(413, f"upload is larger than {limit // (1024 * 1024)} MB")
+        data = _unpack(data, unpacked_limit)
         if not data.strip():
             continue
         (dest / fname).write_bytes(data)
@@ -275,7 +308,13 @@ def create_app(settings: Settings | None = None, backend_factory=None, health_pr
         for f in rep["findings"]:
             f.setdefault("rule_id", "triage")
         ver = verify_report(rep, events)
-        warnings = []
+        cov = coverage_report(events)
+        warnings = list(cov["warnings"])
+        if cov["lines"] >= 50 and cov["understood_lines"] / cov["lines"] < 0.01:
+            warnings.append("almost no line was understood as a security event: the log format is probably not supported, so a benign verdict means nothing")
+        if res.meta["items_judged"] < res.meta["items_total"]:
+            warnings.append(f"{res.meta['items_total'] - res.meta['items_judged']} of {res.meta['items_total']} items were not judged because only "
+                            "the first 20 per category are shown to the model: send a narrower time window")
         if watched.unparsable:
             warnings.append(f"{watched.unparsable} of {watched.calls} model replies were not valid JSON and were treated as routine, so the verdict may be too optimistic")
         if ver["problems"]:
@@ -283,8 +322,11 @@ def create_app(settings: Settings | None = None, backend_factory=None, health_pr
         if not custom:
             warnings.append("the default environment profile was used (internal 10.0.0.0/8, lab user names): set your own networks and users for real logs")
         out = {"run_id": run_id, "model": cfg.model, "pipeline": fingerprint(), "attack_version": mitre_db.META.get("attack_version"),
-               "events": len(events), "model_calls": watched.calls, "seconds": seconds,
-               "reliable": not watched.unparsable and not ver["problems"], "warnings": warnings,
+               "events": len(events), "items_total": res.meta["items_total"], "items_judged": res.meta["items_judged"],
+               "coverage": {"lines": cov["lines"], "understood_lines": cov["understood_lines"], "files": cov["files"]},
+               "model_calls": watched.calls, "seconds": seconds,
+               "reliable": not watched.unparsable and not ver["problems"] and not cov["warnings"]
+               and res.meta["items_judged"] >= res.meta["items_total"], "warnings": warnings,
                "profile": profile.to_json(), "report": rep, "verify": ver}
         return out, events, labels
 
@@ -298,7 +340,8 @@ def create_app(settings: Settings | None = None, backend_factory=None, health_pr
         profile, custom = _parse_profile(internal_nets, known_users, sudo_users)
         run_id = "upload-" + datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
         with tempfile.TemporaryDirectory() as tmp:
-            _save_uploads({"auth_log": auth_log, "syslog": syslog, "nginx_access_log": nginx_access_log}, Path(tmp), limit)
+            _save_uploads({"auth_log": auth_log, "syslog": syslog, "nginx_access_log": nginx_access_log}, Path(tmp), limit,
+                          cfg.max_unpacked_mb * 1024 * 1024)
             return run_triage(Path(tmp), run_id, year, profile, custom)
 
     @app.get("/", response_class=HTMLResponse)

@@ -4,7 +4,7 @@ Security-relevant design choices (each has a test):
   * Regexes are ANCHORED at the end of the line. Attacker-controlled text (a username like
     'x from 9.9.9.9 port 1') sits in the middle of sshd lines, so the real 'from <ip> port <n>'
     is always the LAST occurrence; greedy matching on the user field picks the right one.
-  * Files are split on '\\n' only. str.splitlines() also splits on \\r, \\x0b, \\u2028 ... which an
+  * Files are split on '\\n' only (one trailing '\\r' of a CRLF ending is dropped). str.splitlines() also splits on \\r, \\x0b, \\u2028 ... which an
     attacker can plant in a log field, shifting every later line number away from the labels.
   * Invalid bytes are replaced, not fatal: real logs contain binary junk.
   * Timestamps are UTC-aware. syslog has no year/zone: `year` is a parameter, rollover is handled,
@@ -16,7 +16,7 @@ import ipaddress
 import json
 import re
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import schema as S
@@ -28,14 +28,21 @@ _MONTHS = {m: i for i, m in enumerate(
 _SYSLOG = re.compile(
     r"^(?P<mon>[A-Z][a-z]{2}) +(?P<day>\d{1,2}) (?P<time>\d{2}:\d{2}:\d{2}) (?P<host>\S+) "
     r"(?P<proc>[^\s\[:]+)(?:\[(?P<pid>\d+)\])?: (?P<msg>.*)$")
+_SYSLOG_ISO = re.compile(
+    r"^(?P<iso>\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:[.,]\d{1,9})?(?:Z|[+-]\d{2}:?\d{2})?) (?P<host>\S+) "
+    r"(?P<proc>[^\s\[:]+)(?:\[(?P<pid>\d+)\])?: (?P<msg>.*)$")
+_ISO_PARTS = re.compile(
+    r"^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2}):(\d{2})(?:[.,](\d{1,9}))?(Z|[+-]\d{2}:?\d{2})?$")
+_SSHD_NAMES = {"sshd", "sshd-session", "sshd-auth"}
 _NGINX = re.compile(
     r'^(?P<ip>\S+) \S+ \S+ \[(?P<ts>[^\]]+)\] "(?P<method>[A-Z]+) (?P<path>.*?) (?P<proto>HTTP/[\d.]+)" '
     r'(?P<status>\d{3}) (?P<size>\d+|-) "(?P<ref>[^"]*)" "(?P<ua>.*)"$')
 
 _SSH_FAILED = re.compile(r"^Failed password for (?P<inv>invalid user )?(?P<user>.+) from (?P<ip>\S+) port (?P<port>\d+) ssh2$")
-_SSH_INVALID = re.compile(r"^Invalid user (?P<user>.*) from (?P<ip>\S+) port (?P<port>\d+)$")
+_SSH_INVALID = re.compile(r"^Invalid user (?P<user>.*) from (?P<ip>\S+)(?: port (?P<port>\d+))?$")
 _SSH_ACCEPTED = re.compile(r"^Accepted (?P<method>publickey|password) for (?P<user>\S+) from (?P<ip>\S+) port (?P<port>\d+) ssh2(?:: (?P<key>.+))?$")
-_SSH_PREAUTH = re.compile(r"^Connection closed by (?:invalid user (?P<user>.+) )?(?P<ip>\S+) port (?P<port>\d+) \[preauth\]$")
+_SSH_PREAUTH = re.compile(r"^Connection closed by (?:(?:invalid|authenticating) user (?P<user>.+) )?(?P<ip>\S+) port (?P<port>\d+) \[preauth\]$")
+_SSH_PREAUTH_NOPORT = re.compile(r"^Connection closed by (?:invalid user (?P<user>.+) )?(?P<ip>[0-9a-fA-F:.]+) \[preauth\]$")
 _SESSION = re.compile(r"^pam_unix\((?P<svc>[\w-]+):session\): session (?P<state>opened|closed) for user (?P<user>[^\s(]+)(?:\(uid=(?P<uid>\d+)\))?(?: by (?P<by>.*))?$")
 _LOGIND = re.compile(r"^New session (?P<id>\d+) of user (?P<user>\S+)\.$")
 _SUDO_CMD = re.compile(r"^\s*(?P<user>\S+) : (?:(?P<n>\d+) incorrect password attempts? ; )?TTY=(?P<tty>\S+) ; PWD=(?P<pwd>.*?) ; USER=(?P<target>\S+) ; COMMAND=(?P<cmd>.*)$")
@@ -44,6 +51,23 @@ _USERADD = re.compile(r"^new user: name=(?P<name>[^,]+), UID=(?P<uid>\d+), GID=(
 _USERMOD = re.compile(r"^add '(?P<user>[^']+)' to group '(?P<group>[^']+)'$")
 _CRON_CMD = re.compile(r"^\((?P<user>[^)]+)\) CMD \((?P<cmd>.*)\)$")
 _CRONTAB = re.compile(r"^\((?P<user>[^)]+)\) (?P<action>BEGIN EDIT|REPLACE|END EDIT|LIST|DELETE) \((?P<target>[^)]+)\)$")
+
+
+def _iso_ts(text: str) -> datetime | None:
+    m = _ISO_PARTS.match(text)
+    if not m:
+        return None
+    y, mo, d, h, mi, sec, frac, zone = m.groups()
+    micro = int((frac or "0").ljust(6, "0")[:6])
+    tz = timezone.utc
+    if zone and zone != "Z":
+        sign = 1 if zone[0] == "+" else -1
+        digits = zone[1:].replace(":", "")
+        tz = timezone(sign * timedelta(hours=int(digits[:2]), minutes=int(digits[2:])))
+    try:
+        return datetime(int(y), int(mo), int(d), int(h), int(mi), int(sec), micro, tzinfo=tz).astimezone(timezone.utc)
+    except ValueError:
+        return None
 
 
 def _ip(value: str | None) -> str | None:
@@ -72,21 +96,21 @@ class _YearTracker:
 def _classify(ev: NormalizedEvent, msg: str) -> None:
     """Fill event_type/user/src_ip/attrs from the process + message. Mutates ev."""
     proc = ev.process
-    if proc == "sshd":
+    if proc in _SSHD_NAMES:
         if (m := _SSH_FAILED.match(msg)) and _ip(m["ip"]):
             ev.event_type, ev.user, ev.src_ip = S.SSH_FAILED, m["user"], _ip(m["ip"])
             ev.attrs = {"port": int(m["port"]), "invalid_user": bool(m["inv"])}
             ev.untrusted = ["user"]
         elif (m := _SSH_INVALID.match(msg)) and _ip(m["ip"]):
             ev.event_type, ev.user, ev.src_ip = S.SSH_INVALID_USER, m["user"], _ip(m["ip"])
-            ev.attrs = {"port": int(m["port"])}
+            ev.attrs = {"port": int(m["port"]) if m["port"] else None}
             ev.untrusted = ["user"]
         elif (m := _SSH_ACCEPTED.match(msg)) and _ip(m["ip"]):
             ev.event_type, ev.user, ev.src_ip = S.SSH_ACCEPTED, m["user"], _ip(m["ip"])
             ev.attrs = {"port": int(m["port"]), "method": m["method"], "key": m["key"]}
-        elif (m := _SSH_PREAUTH.match(msg)) and _ip(m["ip"]):
+        elif ((m := _SSH_PREAUTH.match(msg)) or (m := _SSH_PREAUTH_NOPORT.match(msg))) and _ip(m["ip"]):
             ev.event_type, ev.user, ev.src_ip = S.SSH_PREAUTH_CLOSE, m["user"], _ip(m["ip"])
-            ev.attrs = {"port": int(m["port"])}
+            ev.attrs = {"port": int(m["port"]) if "port" in m.groupdict() and m["port"] else None}
             ev.untrusted = ["user"] if m["user"] else []
         elif m := _SESSION.match(msg):
             _session(ev, m)
@@ -127,9 +151,16 @@ def _session(ev: NormalizedEvent, m: re.Match) -> None:
 def _parse_syslog_line(file: str, n: int, line: str, years: _YearTracker) -> NormalizedEvent:
     ref = f"{file}:{n}"
     m = _SYSLOG.match(line)
+    ts = None
+    if m:
+        ts = years.ts(m["mon"], m["day"], m["time"])
+    else:
+        m = _SYSLOG_ISO.match(line)
+        if m:
+            ts = _iso_ts(m["iso"])
     if not m:
         return NormalizedEvent(ref, file, n, None, None, None, None, S.UNPARSED, message=line, raw=line)
-    ev = NormalizedEvent(ref, file, n, years.ts(m["mon"], m["day"], m["time"]), m["host"], m["proc"],
+    ev = NormalizedEvent(ref, file, n, ts, m["host"], m["proc"],
                          int(m["pid"]) if m["pid"] else None, S.OTHER, message=m["msg"], raw=line)
     _classify(ev, m["msg"])
     return ev
@@ -156,10 +187,12 @@ def read_lines(path: Path) -> list[str]:
     """Split on '\\n' ONLY (see module docstring)."""
     with open(path, encoding="utf-8", errors="replace", newline="\n") as f:
         text = f.read()
+    if text.startswith("\ufeff"):
+        text = text[1:]
     lines = text.split("\n")
     if lines and lines[-1] == "":
         lines.pop()
-    return lines
+    return [ln[:-1] if ln.endswith("\r") else ln for ln in lines]
 
 
 def parse_file(path: Path, year: int = 2026) -> list[NormalizedEvent]:

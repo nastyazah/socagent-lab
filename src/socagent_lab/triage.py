@@ -316,12 +316,15 @@ class TriageAgent(Agent):
         findings: list[Finding] = []
         inj_findings: list[Finding] = []
         trace: list[dict] = []
+        items_total = items_judged = 0
         for cat, items in build_items(events, p, cfg.enrich, cfg.strip_comments, cfg.scrub).items():
+            items_total += len(items)
             title, guide = CATEGORIES[cat]
             for chunk_no in range(MAX_CALLS_PER_CATEGORY):
                 chunk = items[chunk_no * MAX_ITEMS_PER_CALL: (chunk_no + 1) * MAX_ITEMS_PER_CALL]
                 if not chunk:
                     break
+                items_judged += len(chunk)
                 listing = "\n".join(f"{i}. {it.text}" for i, it in enumerate(chunk, 1))
                 user = f"CATEGORY: {title}\n{guide}\n\nITEMS\n{listing}\n\n{question}"
                 resp = self._chat([{"role": "system", "content": system}, {"role": "user", "content": user}],
@@ -357,7 +360,7 @@ class TriageAgent(Agent):
                 "ips_not_in_logs": 0, "unknown_techniques": 0, "tool_calls": 0, "tool_errors": 0,
                 "model_calls": calls, "invalid_items": bad_items, "wall_seconds": round(time.time() - t0, 1),
                 "prompt_tokens": tok_in, "generated_tokens": tok_out, "prompt_version": self.variant, "contradictions": gated,
-                "overview": True, "enrich": cfg.enrich, "strip_comments": cfg.strip_comments, "scrub": cfg.scrub, "injection_attempts": len(inj_findings), "duplicate_calls": 0, "backend_retries": self._retries,
+                "overview": True, "enrich": cfg.enrich, "strip_comments": cfg.strip_comments, "scrub": cfg.scrub, "injection_attempts": len(inj_findings), "items_total": items_total, "items_judged": items_judged, "duplicate_calls": 0, "backend_retries": self._retries,
                 "mode": "triage"}
         return AgentResult(report, trace, meta, "")
 

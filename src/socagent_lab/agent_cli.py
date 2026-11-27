@@ -325,6 +325,51 @@ def cmd_inject_check(args) -> int:
     return 0
 
 
+def cmd_coverage(args) -> int:
+    from .coverage import coverage_report
+    events = parse_run(Path(args.root), args.year)
+    rep = coverage_report(events)
+    for name, f in rep["files"].items():
+        print(f"{name}: {f['lines']} lines, {f['understood']} understood as security events, {f['other']} other, {f['unparsed']} unreadable")
+        for hint, h in f["hints"].items():
+            print(f"    '{hint}': {h['understood']} of {h['seen']} understood")
+    for w in rep["warnings"]:
+        print("WARNING", w)
+    if not rep["warnings"]:
+        print("no coverage warnings")
+    return 0
+
+
+def cmd_profile_suggest(args) -> int:
+    from collections import Counter
+    import ipaddress
+    events = parse_run(Path(args.root), args.year)
+    logins: Counter = Counter()
+    sudoers: Counter = Counter()
+    nets: Counter = Counter()
+    for e in events:
+        if e.event_type == "ssh_accepted" and e.user:
+            logins[e.user] += 1
+            if e.src_ip:
+                ip = ipaddress.ip_address(e.src_ip)
+                if ip.is_private and not ip.is_loopback:
+                    nets["10.0.0.0/8" if ip in ipaddress.ip_network("10.0.0.0/8") else
+                         "172.16.0.0/12" if ip in ipaddress.ip_network("172.16.0.0/12") else
+                         "192.168.0.0/16" if ip in ipaddress.ip_network("192.168.0.0/16") else "fc00::/7"] += 1
+        if e.event_type == "sudo_command" and e.user:
+            sudoers[e.user] += 1
+    print("SUGGESTION ONLY. It is learned from these very logs: an attacker who is already in them looks normal here.")
+    print("Review every name and network with the owner of the host before using it.\n")
+    print("users with accepted SSH logins:", ", ".join(f"{u} ({n})" for u, n in logins.most_common(15)) or "none")
+    print("users seen running sudo:       ", ", ".join(f"{u} ({n})" for u, n in sudoers.most_common(15)) or "none")
+    print("private networks seen as login sources:", ", ".join(f"{n} ({c})" for n, c in nets.most_common()) or "none")
+    print("\nAPI fields to review and fill in:")
+    print(f"  internal_nets={','.join(sorted(nets)) or ''}")
+    print(f"  known_users={','.join(sorted(logins))}")
+    print(f"  sudo_users={','.join(sorted(sudoers))}")
+    return 0
+
+
 def cmd_serve(args) -> int:
     try:
         import uvicorn
@@ -540,6 +585,14 @@ def register(sub) -> None:
     ic.add_argument("--year", type=int, default=2026)
     ic.add_argument("--show", type=int, default=6)
     ic.set_defaults(func=cmd_inject_check)
+    cv = sub.add_parser("coverage", help="how much of the logs the parser really understands (run this on any new log source)")
+    cv.add_argument("root", type=Path)
+    cv.add_argument("--year", type=int, default=2026)
+    cv.set_defaults(func=cmd_coverage)
+    ps = sub.add_parser("profile-suggest", help="suggest users and networks for the environment profile (to be reviewed by a human)")
+    ps.add_argument("root", type=Path)
+    ps.add_argument("--year", type=int, default=2026)
+    ps.set_defaults(func=cmd_profile_suggest)
     sv = sub.add_parser("serve", help="run the HTTP API (needs the api extra)")
     sv.add_argument("--host", default="127.0.0.1")
     sv.add_argument("--port", type=int, default=8000)
