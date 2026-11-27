@@ -147,6 +147,16 @@ def _visible(cmd: str, strip: bool) -> tuple[str, str]:
     return shown, (f" [comment removed: {n} chars]" if n else "")
 
 
+def _cap_refs(must: list[str], groups: list[list], rest: list[str], cap: int = 90, per_group: int = 2) -> list[str]:
+    """Evidence cap that keeps the claim and its support together: priority refs (logins) first,
+    then every group (source IP) cited at least once, then the remaining refs in order."""
+    out = list(must)
+    for es in groups:
+        out += [e.source_ref for e in es[:per_group]]
+    out += rest
+    return list(dict.fromkeys(out))[:cap]
+
+
 def build_items(events: list[NormalizedEvent], profile: EnvironmentProfile, enrich: bool = True,
                 strip_comments: bool = True, scrub: bool = True) -> dict[str, list[Item]]:
     evs = sorted((e for e in events if e.ts), key=lambda e: (e.ts, e.file, e.line_no))
@@ -178,6 +188,7 @@ def build_items(events: list[NormalizedEvent], profile: EnvironmentProfile, enri
             for i, (ip, es) in enumerate(ranked[:12])) + (f" (+{len(ranked) - 12} more)" if len(ranked) > 12 else "") + ".")
         refs = [e.source_ref for e in grp] + [e.source_ref for e in invalid if e.src_ip in by_ip]
         users: list[str] = []
+        must: list[str] = []
         succ = [a for a in evs if a.event_type == S.SSH_ACCEPTED and a.src_ip in by_ip
                 and any(f.ts < a.ts for f in by_ip[a.src_ip])]
         for a in succ[:3]:
@@ -185,9 +196,9 @@ def build_items(events: list[NormalizedEvent], profile: EnvironmentProfile, enri
             before = sum(1 for f in by_ip[a.src_ip] if f.ts < a.ts)
             parts.append(f"A successful login followed from a failing source: user {a.user} from {_ip(profile, a.src_ip)} "
                          f"at {a.ts:%d %H:%M} after {before} failed attempts from that IP.")
-            refs += s.refs if s else [a.source_ref]
+            must += s.refs if s else [a.source_ref]
             users.append(a.user)
-        out["ssh_failures"].append(Item(" ".join(parts), refs[:90], [ip for ip, _ in ranked[:30]], users,
+        out["ssh_failures"].append(Item(" ".join(parts), _cap_refs(must, [es for _, es in ranked[:30]], refs), [ip for ip, _ in ranked[:30]], users,
                                         injections=ssh_hits))
 
     # ---- successful logins ---------------------------------------------------------------------------
