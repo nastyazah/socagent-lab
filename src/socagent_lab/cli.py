@@ -43,6 +43,8 @@ def main() -> int:
     e.add_argument("--seeds", nargs="*", type=int, default=None, help="only these seeds (to compare with an agent run)")
     from .agent_cli import register
     register(sub)
+    from .product_cli import register as register_product
+    register_product(sub)
     args = p.parse_args()
     if hasattr(args, "func"):
         return args.func(args)

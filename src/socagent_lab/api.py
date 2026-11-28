@@ -27,7 +27,8 @@ from .profile import EnvironmentProfile
 from .provenance import fingerprint
 from .scenarios import ALL_SCENARIOS
 from .triage import TriageAgent
-from .verify import verify_report
+from .service import WatchedBackend, analyze_events  # noqa: F401  (WatchedBackend re-exported)
+from .service import banner_html as _banner
 
 LOG_FILES = {"auth_log": "auth.log", "syslog": "syslog", "nginx_access_log": "nginx_access.log"}
 USER_RE = re.compile(r"^[a-z_][a-z0-9_.-]{0,31}$")
@@ -35,6 +36,7 @@ PAGE_CSP = "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'"
 
 
 class FindingOut(BaseModel):
+    source: str = ""          # "model" or "rules"
     rule_id: str
     severity: str
     title: str
@@ -69,6 +71,10 @@ class CoverageOut(BaseModel):
 
 class InvestigateOut(BaseModel):
     run_id: str
+    mode: str                 # "model+rules" or "rules-only"
+    verdict: str              # combined verdict (either layer); report.verdict is the model's own
+    agreement: str            # both | rules_only | model_only | none
+    windows: int
     model: str
     pipeline: str
     attack_version: str | None
@@ -81,7 +87,9 @@ class InvestigateOut(BaseModel):
     reliable: bool
     warnings: list[str]
     profile: dict
-    report: ReportOut
+    report: ReportOut         # the model's own report
+    rules: ReportOut          # the deterministic rule layer
+    combined: ReportOut       # both, every finding tagged with its source
     verify: VerifyOut
 
 
@@ -103,6 +111,7 @@ class Settings:
     max_upload_mb: int = 10
     max_unpacked_mb: int = 50
     num_ctx: int = 8192
+    complete: bool = True      # judge long logs window by window instead of only the first items
 
     @staticmethod
     def from_env() -> "Settings":
@@ -113,33 +122,8 @@ class Settings:
             max_upload_mb=int(os.environ.get("SOCAGENT_MAX_UPLOAD_MB", "10")),
             max_unpacked_mb=int(os.environ.get("SOCAGENT_MAX_UNPACKED_MB", "50")),
             num_ctx=int(os.environ.get("SOCAGENT_NUM_CTX", "8192")),
+            complete=os.environ.get("SOCAGENT_COMPLETE", "1") not in ("0", "false", "no"),
         )
-
-
-class WatchedBackend:
-    def __init__(self, inner):
-        self.inner = inner
-        self.name = getattr(inner, "name", "model")
-        self.calls = 0
-        self.unparsable = 0
-
-    def chat(self, messages, tools=None, response_format=None, options=None):
-        resp = self.inner.chat(messages, tools=tools, response_format=response_format, options=options)
-        self.calls += 1
-        if not _is_json_object(resp.content):
-            self.unparsable += 1
-        return resp
-
-
-def _is_json_object(text: str) -> bool:
-    start, end = text.find("{"), text.rfind("}")
-    for cand in (text, text[start:end + 1] if start != -1 and end > start else ""):
-        try:
-            if isinstance(json.loads(cand), dict):
-                return True
-        except Exception:
-            continue
-    return False
 
 
 def default_backend(settings: Settings):
@@ -231,14 +215,6 @@ def _save_uploads(files: dict[str, UploadFile | None], dest: Path, limit: int, u
         raise HTTPException(422, "send at least one non-empty log: auth_log, syslog or nginx_access_log")
 
 
-def _banner(warnings: list[str]) -> str:
-    if not warnings:
-        return ""
-    items = "".join(f"<li>{html.escape(w)}</li>" for w in warnings)
-    return ('<div style="background:#fff3cd;color:#664d03;border:1px solid #ffecb5;padding:8px 14px;margin:10px;'
-            f'border-radius:6px;font:14px sans-serif"><b>Read before trusting this report</b><ul>{items}</ul></div>')
-
-
 INDEX = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>socagent-lab</title><style>
 body{font:15px/1.5 system-ui,sans-serif;max-width:760px;margin:30px auto;padding:0 16px;color:#222}
@@ -254,14 +230,15 @@ button{padding:8px 18px;font-size:15px;margin-top:10px;cursor:pointer}.mut{color
 <label>auth.log</label><input type="file" name="auth_log">
 <label>syslog</label><input type="file" name="syslog">
 <label>nginx access log</label><input type="file" name="nginx_access_log">
-<label>Year of the syslog lines</label><input type="number" name="year" value="__YEAR__" min="2000" max="2100">
+<label>Year of the syslog lines</label><span class="mut">syslog lines carry no year: use the year the logs were written (nginx and ISO timestamps carry their own)</span><input type="number" name="year" value="__YEAR__" min="2000" max="2100">
 </fieldset>
-<fieldset><legend>Your environment (optional, otherwise the lab defaults are used)</legend>
+<fieldset><legend>Your environment</legend>
+<p class="mut">Grey text in the fields below is only an example. Leave a field empty and the lab default applies: __DEFAULTS__. For real logs set your own: "normal" is defined by this profile.</p>
 <label>Internal networks, comma separated</label><input type="text" name="internal_nets" placeholder="10.0.0.0/8, 192.168.0.0/16">
 <label>Known users</label><input type="text" name="known_users" placeholder="root, deploy">
 <label>Users allowed to use sudo</label><input type="text" name="sudo_users" placeholder="deploy">
 </fieldset>
-<button type="submit">Investigate</button>
+<button type="submit">Investigate</button> <span class="mut">takes from about half a minute to a few minutes on CPU: press once and wait</span>
 </form>
 <form action="/demo" method="post">
 <fieldset><legend>Or try a synthetic sample (shows the ground truth next to the answer)</legend>
@@ -293,45 +270,17 @@ def create_app(settings: Settings | None = None, backend_factory=None, health_pr
         if not busy.acquire(blocking=False):
             raise HTTPException(429, "another investigation is running, try again in a minute", headers={"Retry-After": "30"})
         try:
-            watched = WatchedBackend(make_backend(cfg))
-            agent = TriageAgent(watched, AgentConfig(use_overview=True, enrich=True, strip_comments=True,
-                                                     num_ctx=cfg.num_ctx, turn_tokens=300), profile, "t2")
-            t0 = time.time()
             try:
-                res = agent.investigate(events)
+                out = analyze_events(events, profile, make_backend(cfg), model=cfg.model, num_ctx=cfg.num_ctx,
+                                     custom_profile=custom, complete=cfg.complete, run_id=run_id)
             except AgentError as exc:
                 raise HTTPException(502, f"the model backend failed: {exc}")
-            seconds = round(time.time() - t0, 1)
         finally:
             busy.release()
-        rep = res.report.to_json()
-        for f in rep["findings"]:
-            f.setdefault("rule_id", "triage")
-        ver = verify_report(rep, events)
-        cov = coverage_report(events)
-        warnings = list(cov["warnings"])
-        if cov["lines"] >= 50 and cov["understood_lines"] / cov["lines"] < 0.01:
-            warnings.append("almost no line was understood as a security event: the log format is probably not supported, so a benign verdict means nothing")
-        if res.meta["items_judged"] < res.meta["items_total"]:
-            warnings.append(f"{res.meta['items_total'] - res.meta['items_judged']} of {res.meta['items_total']} items were not judged because only "
-                            "the first 20 per category are shown to the model: send a narrower time window")
-        if watched.unparsable:
-            warnings.append(f"{watched.unparsable} of {watched.calls} model replies were not valid JSON and were treated as routine, so the verdict may be too optimistic")
-        if ver["problems"]:
-            warnings.append(f"{len(ver['problems'])} claim(s) failed the check against the logs, see verify.problems")
-        if not custom:
-            warnings.append("the default environment profile was used (internal 10.0.0.0/8, lab user names): set your own networks and users for real logs")
-        out = {"run_id": run_id, "model": cfg.model, "pipeline": fingerprint(), "attack_version": mitre_db.META.get("attack_version"),
-               "events": len(events), "items_total": res.meta["items_total"], "items_judged": res.meta["items_judged"],
-               "coverage": {"lines": cov["lines"], "understood_lines": cov["understood_lines"], "files": cov["files"]},
-               "model_calls": watched.calls, "seconds": seconds,
-               "reliable": not watched.unparsable and not ver["problems"] and not cov["warnings"]
-               and res.meta["items_judged"] >= res.meta["items_total"], "warnings": warnings,
-               "profile": profile.to_json(), "report": rep, "verify": ver}
         return out, events, labels
 
     def page(out: dict, events, labels) -> str:
-        row = {"run_id": out["run_id"], "report": out["report"]}
+        row = {"run_id": out["run_id"], "report": out["combined"]}
         meta = {"model": out["model"], "mode": "triage", "fingerprint": out["pipeline"]}
         text = render_report_html(row, events, meta, labels)
         return text.replace("<body>", "<body>" + _banner(out["warnings"]), 1)
@@ -347,7 +296,10 @@ def create_app(settings: Settings | None = None, backend_factory=None, health_pr
     @app.get("/", response_class=HTMLResponse)
     def index():
         options = "".join(f'<option value="{html.escape(n)}">{html.escape(n)}</option>' for n in sorted(ALL_SCENARIOS))
-        page_html = INDEX.replace("__OPTIONS__", options).replace("__YEAR__", str(datetime.now().year))
+        base = EnvironmentProfile()
+        defaults = html.escape(f"internal networks {', '.join(base.internal_nets)}; known users {', '.join(sorted(base.known_users))}; "
+                               f"sudo users {', '.join(sorted(base.sudo_users))}")
+        page_html = INDEX.replace("__OPTIONS__", options).replace("__YEAR__", str(datetime.now().year)).replace("__DEFAULTS__", defaults)
         return HTMLResponse(page_html, headers={"Content-Security-Policy": PAGE_CSP})
 
     @app.get("/health", response_model=HealthOut)

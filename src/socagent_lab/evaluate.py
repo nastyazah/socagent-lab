@@ -122,3 +122,14 @@ def evaluate_dir(root: Path, make_report, year: int = 2026, seeds: list[int] | N
             continue
         rows.append(score_run(make_report(parse_run(d, year)), labels))
     return rows, aggregate(rows)
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float] | None:
+    """95% Wilson score interval for k successes out of n (None when n == 0). Honest about small samples."""
+    if n <= 0:
+        return None
+    p = k / n
+    denom = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / denom
+    half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / denom
+    return max(0.0, centre - half), min(1.0, centre + half)

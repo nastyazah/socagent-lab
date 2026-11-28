@@ -5,5 +5,6 @@ COPY pyproject.toml ./
 COPY src ./src
 RUN pip install ".[api,llm]" && useradd --create-home app
 USER app
+ENV SOCAGENT_ALLOW_REMOTE=1
 EXPOSE 8000
 CMD ["python", "-m", "socagent_lab.cli", "serve", "--host", "0.0.0.0", "--port", "8000"]

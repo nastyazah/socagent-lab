@@ -3,13 +3,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 import time
 from pathlib import Path
 
 from .agent import Agent, AgentConfig
 from .report import Report
 from .tools import clean
-from .evaluate import by_scenario, aggregate, format_table, score_run
+from .evaluate import by_scenario, aggregate, format_table, score_run, wilson
 from .parser import parse_run
 from .provenance import fingerprint
 
@@ -183,6 +184,14 @@ def cmd_compare(args) -> int:
         print("  (different pipeline versions: differences may come from code or prompt changes, not only from the data)")
     for k in keys:
         print(f"{k:26s}{f(a['overall'].get(k)):>20s}{f(b['overall'].get(k)):>20s}")
+    print("95% Wilson intervals (run level; wide interval = small sample, do not read a gap into it):")
+    for label, expected in (("malicious_recall", "malicious"), ("benign_false_alarm_rate", "benign")):
+        cells = []
+        for d in (a, b):
+            rows = [r for r in d.get("runs", []) if r.get("expected") == expected]
+            ci = wilson(sum(r.get("verdict") == "malicious" for r in rows), len(rows))
+            cells.append("n/a" if ci is None else f"{ci[0]:.2f}-{ci[1]:.2f} (n={len(rows)})")
+        print(f"{label:26s}{cells[0]:>20s}{cells[1]:>20s}")
     return 0
 
 
@@ -370,7 +379,26 @@ def cmd_profile_suggest(args) -> int:
     return 0
 
 
+def remote_bind_refused(host: str, allow: bool) -> str | None:
+    """The API has no authentication: refuse to listen beyond loopback unless the operator says so explicitly."""
+    import ipaddress
+    try:
+        loopback = ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        loopback = host == "localhost"
+    if loopback or allow:
+        return None
+    return (f"refusing to listen on {host}: this API has no authentication, so anyone who can reach it can upload logs and "
+            "use your model. Use 127.0.0.1, or pass --allow-remote (or set SOCAGENT_ALLOW_REMOTE=1) if you put it behind "
+            "your own access control (reverse proxy with auth, VPN, a container published to 127.0.0.1 only).")
+
+
 def cmd_serve(args) -> int:
+    import os
+    refused = remote_bind_refused(args.host, args.allow_remote or os.environ.get("SOCAGENT_ALLOW_REMOTE") == "1")
+    if refused:
+        print(refused, file=sys.stderr)
+        return 2
     try:
         import uvicorn
         from .api import Settings, create_app
@@ -596,6 +624,8 @@ def register(sub) -> None:
     sv = sub.add_parser("serve", help="run the HTTP API (needs the api extra)")
     sv.add_argument("--host", default="127.0.0.1")
     sv.add_argument("--port", type=int, default=8000)
+    sv.add_argument("--allow-remote", dest="allow_remote", action="store_true",
+                    help="allow a non-loopback --host (the API has no authentication: only behind your own access control)")
     sv.add_argument("--model", default=None)
     sv.add_argument("--host-ollama", dest="host_ollama", default=None)
     sv.set_defaults(func=cmd_serve)

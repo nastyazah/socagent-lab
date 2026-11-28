@@ -183,7 +183,7 @@ class ApiRealWorldTests(unittest.TestCase):
     def test_truncation_is_reported(self):
         lines = "".join(f"Nov 12 11:{i // 60:02d}:{i % 60:02d} web01 sudo: opsadmin : TTY=pts/0 ; PWD=/home/opsadmin ; USER=root ; COMMAND=/usr/bin/cat /etc/file{i}\n"
                          for i in range(30))
-        body = self.post(lines.encode()).json()
+        body = self.post(lines.encode(), complete=False).json()
         self.assertEqual((body["items_total"], body["items_judged"]), (30, 20))
         self.assertFalse(body["reliable"])
         self.assertTrue(any("not judged" in w for w in body["warnings"]))
@@ -191,7 +191,11 @@ class ApiRealWorldTests(unittest.TestCase):
     def test_clean_input_is_reliable_apart_from_the_profile_note(self):
         body = self.post(self.GOOD).json()
         self.assertEqual(body["coverage"]["understood_lines"], 10)
-        self.assertEqual([w for w in body["warnings"] if "default environment profile" not in w], [])
+        # GOOD is 10 failed logins from one IP, exactly the rule layer's threshold, and the scripted model says
+        # "routine": the rule/model disagreement warning is expected here, and nothing about coverage or truncation
+        rest = [w for w in body["warnings"] if "default environment profile" not in w and "rule layer" not in w]
+        self.assertEqual(rest, [])
+        self.assertTrue(any("rule layer" in w for w in body["warnings"]))
 
 
 if __name__ == "__main__":
