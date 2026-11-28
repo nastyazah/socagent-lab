@@ -9,7 +9,7 @@ from pathlib import Path
 from socagent_lab.generate import generate_run
 from socagent_lab.llm import LLMResponse, ScriptedBackend
 from socagent_lab.parser import parse_run
-from socagent_lab.product_cli import cmd_analyze
+from socagent_lab.product_cli import cmd_analyze, combine_results
 from socagent_lab.profile import EnvironmentProfile
 from socagent_lab.service import analyze_events, exit_status, load_profile, split_windows
 from socagent_lab.agent import AgentConfig
@@ -65,6 +65,27 @@ class RulesOnly(unittest.TestCase):
                 self.assertEqual(out["verify"]["problems"], [], scenario)
 
 
+class Merging(unittest.TestCase):
+    TWO_BURSTS = "".join(
+        f"Nov 12 {h}:00:{i % 60:02d} h sshd[1]: Failed password for root from 203.0.113.9 port {4000 + i} ssh2\n"
+        for h in (10, 14) for i in range(40))
+
+    def test_two_bursts_from_one_ip_are_one_finding_with_all_the_evidence(self):
+        out = analyze_events(events_of(self.TWO_BURSTS), EnvironmentProfile())
+        raw = [f for f in out["rules"]["findings"] if f["rule_id"] == "ssh_bruteforce"]
+        merged = [f for f in out["combined"]["findings"] if f["rule_id"] == "ssh_bruteforce"]
+        self.assertEqual(len(raw), 2)                          # the rule layer on its own keeps both bursts
+        self.assertEqual(len(merged), 1)                       # the combined report tells it as one story
+        self.assertEqual(set(merged[0]["evidence"]), set(raw[0]["evidence"]) | set(raw[1]["evidence"]))
+        self.assertEqual(out["verify"]["problems"], [])
+
+    def test_different_sources_are_not_merged(self):
+        text = "".join(f"Nov 12 10:00:{i % 60:02d} h sshd[1]: Failed password for root from 203.0.113.{1 + i // 40} port {i} ssh2\n"
+                       for i in range(80))
+        out = analyze_events(events_of(text), EnvironmentProfile())
+        self.assertEqual(len([f for f in out["combined"]["findings"] if f["rule_id"] == "ssh_bruteforce"]), 2)
+
+
 class ModelAndRules(unittest.TestCase):
     def test_rules_alone_decide_when_the_model_misses_and_the_report_says_so(self):
         out = analyze_events(events_of(BRUTE), EnvironmentProfile(), silent(), model="m")
@@ -109,6 +130,33 @@ class Progress(unittest.TestCase):
         self.assertTrue(all(ok for _, ok in seen[1:]))
         self.assertEqual(out["failed_attempts"], 1)
         self.assertEqual(len(out["call_seconds"]), out["model_calls"])
+
+
+class CombinePolicy(unittest.TestCase):
+    def files(self, model, rules):
+        d = Path(tempfile.mkdtemp())
+        for name, rows in (("m.json", model), ("r.json", rules)):
+            (d / name).write_text(json.dumps({"runs": [{"run_id": i, "expected": e, "verdict": v} for i, e, v in rows]}),
+                                  encoding="utf-8")
+        return str(d / "m.json"), str(d / "r.json")
+
+    def test_union_policy_counts(self):
+        m, r = self.files([("a", "malicious", "benign"), ("b", "malicious", "malicious"), ("c", "benign", "benign"),
+                           ("d", "benign", "benign")],
+                          [("a", "malicious", "malicious"), ("b", "malicious", "benign"), ("c", "benign", "malicious"),
+                           ("d", "benign", "benign")])
+        res = combine_results(m, r)
+        self.assertEqual((res["rules only"]["tp"], res["model only"]["tp"], res["rules OR model"]["tp"]), (1, 1, 2))
+        self.assertEqual((res["rules only"]["fp"], res["model only"]["fp"], res["rules OR model"]["fp"]), (1, 0, 1))
+        self.assertEqual(res["rules OR model"]["balanced"], (1.0 + 0.5) / 2)
+
+    def test_disjoint_or_contradicting_files_are_rejected(self):
+        m, r = self.files([("a", "malicious", "malicious")], [("z", "malicious", "malicious")])
+        with self.assertRaises(ValueError):
+            combine_results(m, r)
+        m, r = self.files([("a", "malicious", "malicious")], [("a", "benign", "benign")])
+        with self.assertRaises(ValueError):
+            combine_results(m, r)
 
 
 class Cli(unittest.TestCase):

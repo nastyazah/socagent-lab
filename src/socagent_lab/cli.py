@@ -16,7 +16,9 @@ from .validate import validate_run
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(prog="socagent_lab")
+    from . import __version__
+    p = argparse.ArgumentParser(prog="socagent")
+    p.add_argument("--version", action="version", version=f"socagent {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
     g = sub.add_parser("generate")
     g.add_argument("--out", type=Path, default=Path("data/runs"))

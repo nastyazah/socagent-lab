@@ -132,7 +132,57 @@ def cmd_analyze(args) -> int:
     return exit_status(out)
 
 
+def _rates(pairs: list[tuple[str, str]]) -> dict:
+    from .evaluate import wilson
+    mal = [v for e, v in pairs if e == "malicious"]
+    ben = [v for e, v in pairs if e == "benign"]
+    tp, fp = sum(v == "malicious" for v in mal), sum(v == "malicious" for v in ben)
+    recall = tp / len(mal) if mal else None
+    far = fp / len(ben) if ben else None
+    bal = (recall + (1 - far)) / 2 if recall is not None and far is not None else None
+    return {"tp": tp, "n_mal": len(mal), "fp": fp, "n_ben": len(ben), "recall": recall, "far": far, "balanced": bal,
+            "recall_ci": wilson(tp, len(mal)), "far_ci": wilson(fp, len(ben))}
+
+
+def combine_results(model_path: str, rules_path: str) -> dict:
+    """Per-run policy comparison from two results files: rules only, model only, and rules OR model (what `analyze` does)."""
+    import json
+    load = lambda p: {r["run_id"]: r for r in json.loads(Path(p).read_text(encoding="utf-8"))["runs"]}
+    model, rules = load(model_path), load(rules_path)
+    ids = sorted(set(model) & set(rules))
+    if not ids:
+        raise ValueError("the two results files have no run_id in common")
+    bad = [i for i in ids if model[i]["expected"] != rules[i]["expected"]]
+    if bad:
+        raise ValueError(f"the files disagree about the ground truth of {bad[0]}")
+    either = lambda i: "malicious" if "malicious" in (model[i]["verdict"], rules[i]["verdict"]) else "benign"
+    return {"runs": len(ids),
+            "rules only": _rates([(model[i]["expected"], rules[i]["verdict"]) for i in ids]),
+            "model only": _rates([(model[i]["expected"], model[i]["verdict"]) for i in ids]),
+            "rules OR model": _rates([(model[i]["expected"], either(i)) for i in ids])}
+
+
+def cmd_combine(args) -> int:
+    try:
+        res = combine_results(args.model_results, args.rules_results)
+    except (ValueError, OSError, KeyError) as exc:
+        print(f"cannot combine: {exc}", file=sys.stderr)
+        return 3
+    f = lambda x: "n/a" if x is None else f"{x:.2f}"
+    ci = lambda c: "" if c is None else f" [{c[0]:.2f}-{c[1]:.2f}]"
+    print(f"{res['runs']} runs in common (descriptive: if these runs were used to tune anything, this is not a held-out result)")
+    for name in ("rules only", "model only", "rules OR model"):
+        r = res[name]
+        print(f"{name:15s} recall {r['tp']}/{r['n_mal']}={f(r['recall'])}{ci(r['recall_ci'])}  "
+              f"false alarms {r['fp']}/{r['n_ben']}={f(r['far'])}{ci(r['far_ci'])}  balanced {f(r['balanced'])}")
+    return 0
+
+
 def register(sub) -> None:
+    c = sub.add_parser("combine", help="compare rules only / model only / rules OR model from two results files")
+    c.add_argument("model_results")
+    c.add_argument("rules_results")
+    c.set_defaults(func=cmd_combine)
     a = sub.add_parser("analyze", help="investigate real log files (no server): rules + local model, HTML/JSON report, exit status")
     a.add_argument("--auth", help="auth.log / secure (.gz ok)")
     a.add_argument("--syslog", help="syslog / messages (.gz ok)")

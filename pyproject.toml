@@ -1,7 +1,7 @@
 [project]
 name = "socagent-lab"
-version = "0.1.0"
-description = "Synthetic Linux log lab with line-level ground truth for evaluating SOC investigation agents"
+version = "0.2.0"
+description = "SOC log triage with a local LLM and deterministic rules, plus a lab that measures how far to trust it"
 requires-python = ">=3.10"
 dependencies = []  # the lab, parser and rules are stdlib only
 
@@ -10,6 +10,9 @@ llm = ["ollama>=0.4"]  # only the agent needs it
 api = ["fastapi>=0.115", "uvicorn>=0.30", "python-multipart>=0.0.9"]
 dev = ["httpx>=0.27"]
 anthropic = ["anthropic"]  # optional: ceiling checks on synthetic logs with a hosted model
+
+[project.scripts]
+socagent = "socagent_lab.cli:main"
 
 [build-system]
 requires = ["setuptools>=68"]

@@ -21,7 +21,7 @@ from .agent import AgentConfig
 from .coverage import coverage_report
 from .profile import EnvironmentProfile
 from .provenance import fingerprint
-from .report import Report
+from .report import SEVERITY, Finding, Report
 from .rules import run_rules
 from .triage import MAX_CALLS_PER_CATEGORY, MAX_ITEMS_PER_CALL, TriageAgent, build_items
 from .verify import verify_report
@@ -118,6 +118,27 @@ def split_windows(events: list, profile: EnvironmentProfile, cfg: AgentConfig, d
     return split_windows(left, profile, cfg, depth + 1) + split_windows(right, profile, cfg, depth + 1)
 
 
+def merge_rule_findings(findings: list[Finding]) -> list[Finding]:
+    """One finding per rule and indicator set: two bursts of password guessing from the same IP are one story for the
+    reader. Evidence is the union, so nothing is lost and `verify` still sees every cited line. Model findings stay as they are."""
+    merged: dict = {}
+    for n, f in enumerate(findings):
+        ips, users = tuple(sorted(f.iocs.get("ips", []))), tuple(sorted(f.iocs.get("users", [])))
+        key = (f.rule_id, ips, users) if (ips or users) and not f.rule_id.startswith("triage:") else ("single", n)
+        if key not in merged:
+            merged[key] = Finding(f.rule_id, f.severity, f.title, f.summary, list(f.evidence), list(f.techniques),
+                                  {k: list(v) for k, v in f.iocs.items()})
+            continue
+        m = merged[key]
+        if f.summary not in m.summary:
+            m.summary = f"{m.summary} Again: {f.summary}"
+        m.evidence = list(dict.fromkeys(m.evidence + f.evidence))
+        m.techniques = list(dict.fromkeys(m.techniques + f.techniques))
+        if SEVERITY[f.severity] > SEVERITY[m.severity]:
+            m.severity = f.severity
+    return list(merged.values())
+
+
 def _tag(report_json: dict) -> dict:
     for f in report_json["findings"]:
         f["source"] = "model" if f["rule_id"].startswith("triage:") else "rules"
@@ -156,7 +177,7 @@ def analyze_events(events: list, profile: EnvironmentProfile, backend=None, *, m
     model_json = (_tag(Report(model_findings, verdict_override="malicious" if model_findings else "benign").to_json())
                   if backend is not None else None)
     rules_json = _tag(rules_rep.to_json())
-    combined = _tag(Report(list(model_findings) + list(rules_rep.findings), "medium").to_json())
+    combined = _tag(Report(list(model_findings) + merge_rule_findings(list(rules_rep.findings)), "medium").to_json())
     ver = verify_report(combined, events)
 
     rules_flagged = _active(rules_rep.findings)
