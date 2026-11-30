@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+- Two more signature classes: server-side include injection (`<!--#exec`, `#include`...) and HTTP header injection (CR/LF in a value followed by `Set-Cookie:`, `Location:`...; also double-encoded).
+- `scripts/eval_csic.py`: request-level evaluation on the CSIC 2010 HTTP dataset. Held-out before the change: 7.0 % (url) / 14.1 % (with body) of attacks, 0 false alarms in 36,000 normal requests; after: 10.0 % / 19.9 %, still 0/36,000.
+- Pipeline fingerprint is now `26d361417da2`; golden regenerated (recall unchanged, 0.94). 317 tests.
+
 ## 0.3.1
 - New signature class: PHP object injection (parameter value starts with a serialized object `O:n:"Class":n:{`); a serialized array or an object quoted inside a string does not match.
 - `ingest` rewrites legacy RHEL-style `sshd(pam_unix)` authentication-failure lines (the only record of a failed ssh login there) into `Failed password` lines, 1:1 and with the port written as 0; modern `pam_unix(sshd:auth)` lines are left alone. LogHub Linux: 0 -> 14 brute-force bursts.

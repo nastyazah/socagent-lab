@@ -57,6 +57,9 @@ _EXPLOIT = [re.compile(p, re.I) for p in (
     # PHP object injection: the unserialize() input itself. The value STARTS with an object (O:<len>:"Class":<n>:{...}) or
     # the object sits directly inside a serialized array/object; an object quoted inside a string (s:19:"O:8:...") does not match.
     r"(?:^|[=&?;{])[OC]:\d+:\"[\w\\]+\":\d+:\{",
+    # server-side include injection, and HTTP header injection (a CR/LF inside a value followed by a header name)
+    r"<!--\s*#\s*(?:exec|include|echo|config|fsize|flastmod|printenv)\b",
+    r"[\r\n]\s*(?:set-cookie|location|content-(?:type|length)|x-[\w-]+)\s*:",
     # log4shell and similar expression injection
     r"\$\{\s*(?:jndi|env|sys|lower|upper|java)[:\s]",
     # scanner probes: mixed quote characters in one value, arithmetic canaries, vendor tokens inside payloads
