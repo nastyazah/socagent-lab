@@ -1,5 +1,5 @@
 {
-  "fingerprint": "115ccbe80b64",
+  "fingerprint": "24e702263577",
   "backend": "ollama",
   "model": "qwen2.5:3b",
   "mode": "triage",

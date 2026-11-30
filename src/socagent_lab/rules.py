@@ -13,7 +13,7 @@ from __future__ import annotations
 import re
 from collections import defaultdict
 from datetime import timedelta
-from urllib.parse import unquote
+from urllib.parse import unquote, unquote_plus
 
 from . import schema as S
 from .iocs import decode_base64_blobs, extract_iocs
@@ -28,12 +28,41 @@ BRUTE_CLUSTER_GAP = timedelta(minutes=5)
 BRUTE_SUCCESS_WINDOW = timedelta(minutes=30)
 SCAN_MIN_DISTINCT_PATHS = 8
 SCAN_CLUSTER_GAP = timedelta(minutes=2)
+LOGIN_BRUTE_MIN = 20              # POSTs to one login endpoint from one address inside one burst
+EXTERNAL_LOGIN_EVIDENCE = 20      # logins cited per (address, account)
+TCPIP_MIN = 20                    # port-forward requests from one address in one burst
 SUDO_FAIL_MIN = 2
 SUDO_FAIL_WINDOW = timedelta(seconds=60)
 
+# Web attack signatures by class. They are matched against the URL decoded once AND twice (double encoding is a common
+# evasion). Kept deliberately specific: each pattern needs more than a bare keyword, because a false alarm on ordinary
+# search queries costs more trust than a missed probe (the model layer and web_scan still see those).
 _EXPLOIT = [re.compile(p, re.I) for p in (
-    r"\.\./", r"union\s+select", r"'\s*or\s*'?\d'?\s*=\s*'?\d", r"/etc/(passwd|shadow)",
-    r"\$\{jndi:", r"<script", r";\s*(cat|wget|curl)\s")]
+    # path traversal / sensitive file read
+    r"\.\.[/\\]", r"(?:^|[/=?&])etc/(?:passwd|shadow|master\.passwd)", r"/proc/self/", r"win\.ini|boot\.ini", r"\x00",
+    # SQL injection
+    r"union(?:\s|\+|/\*.*?\*/)+(?:all(?:\s|\+)+)?select", r"'\s*or\s*'?\d'?\s*=\s*'?\d",
+    r"['\"]\s*(?:or|and)\s+['\"]?[\w\s]{1,12}['\"]?\s*(?:=|like\b|>|<)",
+    r"\b(?:sleep|benchmark|pg_sleep)\s*\(\s*\d", r"waitfor\s+delay", r"information_schema",
+    r"\b(?:extractvalue|updatexml)\s*\(", r"into\s+outfile", r";\s*(?:drop|insert|update|delete)\s+\w",
+    # cross-site scripting
+    r"<script", r"<\s*(?:img|svg|iframe|body|details|marquee|video|audio|object|embed|input)\b[^>]*\bon\w+\s*=",
+    r"\bon(?:error|load|mouseover|focus|click|toggle|start)\s*=", r"javascript\s*:", r"<iframe", r"document\.cookie",
+    r"\b(?:alert|prompt|confirm)\s*\(\s*(?:\d|['\"`]|document)",
+    # command injection, web shell, code evaluation
+    r"[;|`]\s*(?:cat|wget|curl|nc|bash|sh|id|whoami|uname|ls)\b(?![=\w])", r"\$\([^)]+\)", r"/bin/(?:ba)?sh",
+    r"[?&](?:cmd|exec|command|shell)=(?:id|whoami|uname|ls|cat|wget|curl|nc|bash|sh|pwd)\b",
+    r"\b(?:eval|base64_decode|system|passthru|shell_exec|phpinfo)\s*\(", r"response\.write\s*\(",
+    r"allow_url_include|auto_prepend_file|php://(?:input|filter)|expect://",
+    # log4shell and similar expression injection
+    r"\$\{\s*(?:jndi|env|sys|lower|upper|java)[:\s]",
+    # scanner probes: mixed quote characters in one value, arithmetic canaries, vendor tokens inside payloads
+    r"'[^'\"&\s]{0,16}\"|\"[^'\"&\s]{0,16}'", r"\(\s*\d{5,}\s*\*\s*\d{5,}\s*\)",
+    r"netsparker|acunetix|wvs[-_]test|sqlmap|nikto|nessus")]
+_LOGIN_PATH = re.compile(r"(?:^|/)(?:wp-login\.php|xmlrpc\.php|login|signin|sign-in|log-in|auth|authenticate|session|"
+                         r"user/login|admin/login|administrator/index\.php)/?$", re.I)
+_SCANNER_UA = re.compile(r"sqlmap|nikto|nmap|masscan|zgrab|w3af|acunetix|netsparker|nessus|openvas|dirbuster|gobuster|"
+                         r"wfuzz|ffuf|feroxbuster|nuclei|wpscan|havij", re.I)
 _SENSITIVE_FILE = re.compile(r"\.(sql|bak|zip|tar|gz)$|/\.(env|git)|id_rsa|backup", re.I)
 _SENSITIVE_SUDO = re.compile(r"/etc/(shadow|sudoers)|authorized_keys|id_rsa", re.I)
 _SHELL_SPAWN = re.compile(r"^/(usr/)?bin/(ba|z|da)?sh( -i)?$")
@@ -47,6 +76,7 @@ class Context:
         self.events = [e for e in events if e.ts is not None]
         self.profile = profile
         self.sessions = build_sessions(self.events)
+        self._by_accept = {s.refs[0]: s for s in self.sessions if s.refs}   # O(1) lookup: was a linear scan per login
 
     def of(self, *types: str) -> list[NormalizedEvent]:
         return [e for e in self.events if e.event_type in types]
@@ -55,7 +85,7 @@ class Context:
         return session_for(self.sessions, user, ts)
 
     def session_by_accept(self, ev: NormalizedEvent):
-        return next((s for s in self.sessions if s.refs and s.refs[0] == ev.source_ref), None)
+        return self._by_accept.get(ev.source_ref)
 
 
 def _finding(rule, sev, title, summary, refs, techniques=(), **iocs) -> Finding:
@@ -99,13 +129,22 @@ def ssh_bruteforce(ctx: Context) -> list[Finding]:
 
 
 def external_login(ctx: Context) -> list[Finding]:
-    out = []
+    """One finding per (address, account), not per login: a busy host (or a honeypot) sees thousands of logins and one
+    5,000-item alert list is unreadable. The evidence keeps the first logins; `n` is in the summary."""
+    groups = defaultdict(list)
     for acc in ctx.of(S.SSH_ACCEPTED):
         if not ctx.profile.is_internal(acc.src_ip):
+            groups[(acc.src_ip, acc.user)].append(acc)
+    out = []
+    for (ip, user), accs in groups.items():
+        refs = []
+        for acc in accs[:EXTERNAL_LOGIN_EVIDENCE]:
             s = ctx.session_by_accept(acc)
-            out.append(_finding("external_login", "medium", "SSH login from outside the internal network",
-                                f"Account '{acc.user}' logged in from external address {acc.src_ip}.",
-                                s.refs if s else [acc.source_ref], ["T1078"], ips=[acc.src_ip], users=[acc.user]))
+            refs += s.refs if s else [acc.source_ref]
+        many = f" ({len(accs)} logins)" if len(accs) > 1 else ""
+        out.append(_finding("external_login", "medium", "SSH login from outside the internal network",
+                            f"Account '{user}' logged in from external address {ip}{many}.",
+                            refs, ["T1078"], ips=[ip], users=[user]))
     return out
 
 
@@ -125,15 +164,54 @@ def web_scan(ctx: Context) -> list[Finding]:
     return out
 
 
+def _decoded_variants(path: str) -> set[str]:
+    """The URL as the server may read it: percent-decoded once and twice (double encoding is a common evasion), with
+    '+' left alone and read as a space (a space is encoded either way in real URLs)."""
+    once, once_plus = unquote(path), unquote_plus(path)
+    return {once, once_plus, unquote(once), unquote_plus(once_plus)}
+
+
 def web_exploit(ctx: Context) -> list[Finding]:
     by_ip = defaultdict(list)
     for e in ctx.of(S.HTTP_REQUEST):
-        target = unquote(e.attrs["path"])
-        if any(p.search(target) for p in _EXPLOIT):
+        if any(p.search(t) for p in _EXPLOIT for t in _decoded_variants(e.attrs["path"])):
             by_ip[e.src_ip].append(e)
     return [_finding("web_exploit", "high", "Exploitation attempt signatures in HTTP requests",
                      f"{len(evs)} requests from {ip} match traversal/injection signatures.",
                      [e.source_ref for e in evs], ["T1190"], ips=[ip]) for ip, evs in by_ip.items()]
+
+
+def web_login_bruteforce(ctx: Context) -> list[Finding]:
+    """Many POSTs to one login endpoint from one address in one burst (a failed WordPress login is HTTP 200 again, so the
+    status code alone says nothing; the repetition does)."""
+    by_key = defaultdict(list)
+    for e in ctx.of(S.HTTP_REQUEST):
+        path = unquote(e.attrs["path"]).split("?")[0]
+        if e.attrs["method"] == "POST" and _LOGIN_PATH.search(path):
+            by_key[(e.src_ip, path)].append(e)
+    out = []
+    for (ip, path), evs in by_key.items():
+        for cl in _clusters(evs, SCAN_CLUSTER_GAP):
+            if len(cl) >= LOGIN_BRUTE_MIN:
+                redirects = sum(1 for e in cl if e.attrs["status"] in (301, 302, 303))
+                note = f" {redirects} of them were redirects (a redirect after a login POST can mean a success)." if redirects else ""
+                out.append(_finding("web_login_bruteforce", "medium", "Repeated POSTs to a login endpoint",
+                                    f"{len(cl)} POST requests to {path} from {ip} in one burst.{note}",
+                                    [e.source_ref for e in cl[:100]], ["T1110.001"], ips=[ip]))
+    return out
+
+
+def web_scanner_agent(ctx: Context) -> list[Finding]:
+    """A client that announces a known vulnerability scanner or fuzzer in its User-Agent."""
+    by_ip = defaultdict(list)
+    for e in ctx.of(S.HTTP_REQUEST):
+        m = _SCANNER_UA.search(e.attrs.get("user_agent") or "")
+        if m:
+            by_ip[(e.src_ip, m.group(0).lower())].append(e)
+    return [_finding("web_scanner_agent", "medium", "Known vulnerability scanner in the User-Agent",
+                     f"{len(evs)} requests from {ip} identify themselves as '{tool}'.",
+                     [e.source_ref for e in evs[:100]], ["T1595.002"], ips=[ip])
+            for (ip, tool), evs in by_ip.items()]
 
 
 def web_data_exposure(ctx: Context) -> list[Finding]:
@@ -266,9 +344,68 @@ def encoded_command(ctx: Context) -> list[Finding]:
     return out
 
 
+_COWRIE = re.compile(r"^(?P<kind>command|download|tcpip_forward) src=(?P<ip>\S+)(?: (?P<rest>.*))?$")
+_HIST_EVASION = re.compile(r"HISTFILE\s*=\s*/dev/null|unset\s+HIST\w*|history\s+-[cw]\b|HISTSIZE\s*=\s*0|rm\s+(?:-\w+\s+)?\S*\.bash_history", re.I)
+
+
+def _cowrie(ctx: Context, kind: str) -> list[tuple[NormalizedEvent, re.Match]]:
+    out = []
+    for e in ctx.of(S.OTHER):
+        if e.process == "cowrie" and (m := _COWRIE.match(e.message)) and m["kind"] == kind:
+            out.append((e, m))
+    return out
+
+
+def honeypot_download(ctx: Context) -> list[Finding]:
+    """A session fetched a file (wget/curl/tftp) from a remote host: ingress tool transfer. One finding per (attacker,
+    remote host). The URL itself is attacker-controlled, so only the host and the SHA-256 go into the IOCs."""
+    groups = defaultdict(list)
+    for e, m in _cowrie(ctx, "download"):
+        rest = m["rest"] or ""
+        url = re.search(r"url=(\S+)", rest)
+        sha = re.search(r"sha256=([0-9a-fA-F]{64})", rest)
+        x = extract_iocs(url[1]) if url else {"ips": [], "domains": []}
+        host = (x["ips"] + x["domains"] or ["unknown"])[0]
+        groups[(m["ip"], host)].append((e, sha[1].lower() if sha else None, x))
+    out = []
+    for (ip, host), items in groups.items():
+        hashes = sorted({h for _, h, _ in items if h})
+        iocs = {"ips": [ip] + [i for i in items[0][2]["ips"] if i != ip], "domains": items[0][2]["domains"]}
+        out.append(_finding("honeypot_download", "high", "File downloaded from a remote host after login",
+                            f"{len(items)} download(s) from {host} in sessions of {ip}; {len(hashes)} distinct file hash(es).",
+                            [e.source_ref for e, _, _ in items[:50]], ["T1105"], hashes=hashes, **iocs))
+    return out
+
+
+def history_evasion(ctx: Context) -> list[Finding]:
+    by_ip = defaultdict(list)
+    for e, m in _cowrie(ctx, "command"):
+        if _HIST_EVASION.search(m["rest"] or ""):
+            by_ip[m["ip"]].append(e)
+    return [_finding("history_evasion", "high", "Shell history disabled or erased", 
+                     f"{len(evs)} command(s) from {ip} that disable or wipe shell history.",
+                     [e.source_ref for e in evs[:50]], ["T1070.003"], ips=[ip]) for ip, evs in by_ip.items()]
+
+
+def tcpip_forward_abuse(ctx: Context) -> list[Finding]:
+    """Many direct-tcpip (SSH port forwarding) requests from one address: the host is being used as a proxy."""
+    by_ip = defaultdict(list)
+    for e, m in _cowrie(ctx, "tcpip_forward"):
+        by_ip[m["ip"]].append(e)
+    out = []
+    for ip, evs in by_ip.items():
+        for cl in _clusters(evs, BRUTE_CLUSTER_GAP):
+            if len(cl) >= TCPIP_MIN:
+                out.append(_finding("tcpip_forward_abuse", "medium", "SSH port-forwarding used as a proxy",
+                                    f"{len(cl)} port-forward requests from {ip} in one burst.",
+                                    [e.source_ref for e in cl[:100]], ["T1090"], ips=[ip]))
+    return out
+
+
 RULES = {f.__name__: f for f in (
-    ssh_bruteforce, external_login, web_scan, web_exploit, web_data_exposure, sudo_unauthorized,
-    sudo_sensitive, sudo_auth_failures, new_privileged_account, cron_persistence, encoded_command)}
+    ssh_bruteforce, external_login, web_scan, web_exploit, web_scanner_agent, web_login_bruteforce, web_data_exposure, sudo_unauthorized,
+    sudo_sensitive, sudo_auth_failures, new_privileged_account, cron_persistence, encoded_command,
+    honeypot_download, history_evasion, tcpip_forward_abuse)}
 
 
 def run_rules(events: list[NormalizedEvent], profile: EnvironmentProfile | None = None,

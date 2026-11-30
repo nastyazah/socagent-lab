@@ -5,3 +5,6 @@ __pycache__/
 *.egg-info/
 data/novel*/
 data/probe*/
+*.bak
+*.bak.md
+src.bak/

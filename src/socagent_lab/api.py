@@ -27,6 +27,7 @@ from .profile import EnvironmentProfile
 from .provenance import fingerprint
 from .scenarios import ALL_SCENARIOS
 from .triage import TriageAgent
+from .ingest import normalize_log_bytes
 from .service import WatchedBackend, analyze_events  # noqa: F401  (WatchedBackend re-exported)
 from .service import banner_html as _banner
 
@@ -206,7 +207,7 @@ def _save_uploads(files: dict[str, UploadFile | None], dest: Path, limit: int, u
         total += len(data)
         if total > limit:
             raise HTTPException(413, f"upload is larger than {limit // (1024 * 1024)} MB")
-        data = _unpack(data, unpacked_limit)
+        data, _ = normalize_log_bytes(_unpack(data, unpacked_limit))
         if not data.strip():
             continue
         (dest / fname).write_bytes(data)

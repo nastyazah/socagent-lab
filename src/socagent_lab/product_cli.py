@@ -6,12 +6,12 @@ Exit status: 1 = malicious, 0 = benign and nothing speaks against trusting it, 2
 from __future__ import annotations
 
 import gzip
-import shutil
 import sys
 import tempfile
 from pathlib import Path
 
 from .agent import AgentError
+from .ingest import normalize_log_bytes
 from .parser import parse_run
 from .profile import EnvironmentProfile
 from .service import analyze_events, banner_html, exit_status, load_profile
@@ -20,11 +20,12 @@ TARGET_NAMES = {"auth": "auth.log", "syslog": "syslog", "nginx": "nginx_access.l
 MAX_UNPACKED = 200 * 1024 * 1024
 
 
-def _stage(src: Path, dest: Path) -> None:
-    """Copy a log into the work dir; .gz is unpacked with a size cap."""
+def _stage(src: Path, dest: Path) -> list[str]:
+    """Copy a log into the work dir (.gz is unpacked with a size cap) and repair harmless format artefacts.
+    Returns notes about what was repaired."""
     if src.suffix == ".gz":
-        with gzip.open(src, "rb") as fin, open(dest, "wb") as fout:
-            left = MAX_UNPACKED
+        parts, left = [], MAX_UNPACKED
+        with gzip.open(src, "rb") as fin:
             while True:
                 chunk = fin.read(1024 * 1024)
                 if not chunk:
@@ -32,9 +33,13 @@ def _stage(src: Path, dest: Path) -> None:
                 left -= len(chunk)
                 if left < 0:
                     raise ValueError(f"{src.name} is larger than {MAX_UNPACKED // 1024 // 1024} MB unpacked")
-                fout.write(chunk)
+                parts.append(chunk)
+        data = b"".join(parts)
     else:
-        shutil.copyfile(src, dest)
+        data = src.read_bytes()
+    data, notes = normalize_log_bytes(data)
+    dest.write_bytes(data)
+    return [f"{src.name}: {n}" for n in notes]
 
 
 def _profile(args) -> tuple[EnvironmentProfile, bool]:
@@ -84,7 +89,8 @@ def cmd_analyze(args) -> int:
     with tempfile.TemporaryDirectory() as tmp:
         try:
             for key, path in given.items():
-                _stage(Path(path), Path(tmp) / TARGET_NAMES[key])
+                for note in _stage(Path(path), Path(tmp) / TARGET_NAMES[key]):
+                    print(f"note: {note}", file=sys.stderr)
             events = parse_run(Path(tmp), args.year)
         except (OSError, ValueError, EOFError) as exc:
             print(f"could not read the logs: {type(exc).__name__}: {exc}", file=sys.stderr)
