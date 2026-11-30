@@ -24,8 +24,34 @@ def _looks_wrapped(line: str) -> bool:
     return bool(_WRAPPED.match(line.rstrip("\r")))
 
 
+# Legacy RHEL/CentOS syslog: a failed ssh login is only logged as a PAM line, with no "Failed password" line next to it.
+#   Jun 14 15:16:01 combo sshd(pam_unix)[19939]: authentication failure; logname= uid=0 euid=0 tty=NODEVssh ruser= rhost=218.188.2.4  user=root
+# The parser understands the "Failed password for U from IP port N ssh2" shape, so these lines are rewritten 1:1 (same line
+# number) into it. The port is unknown and written as 0. Only the old `sshd(pam_unix)` form is touched: modern logs
+# (`pam_unix(sshd:auth)`) also carry a "Failed password" line, and rewriting both would double-count every attempt.
+_LEGACY_PAM = re.compile(
+    r"^(?P<head>[A-Z][a-z]{2} +\d{1,2} \d{2}:\d{2}:\d{2} \S+ )sshd\(pam_unix\)\[(?P<pid>\d+)\]: authentication failure; "
+    r".*?\brhost=(?P<ip>[0-9a-fA-F:.]+)\s*(?:user=(?P<user>[\w.-]+))?\s*$")
+
+
+def _rewrite_legacy_pam(text: str) -> tuple[str, int]:
+    out, n = [], 0
+    for ln in text.split("\n"):
+        cr = "\r" if ln.endswith("\r") else ""
+        m = _LEGACY_PAM.match(ln[:-1] if cr else ln)
+        if m:
+            ln = f"{m['head']}sshd[{m['pid']}]: Failed password for {m['user'] or 'unknown'} from {m['ip']} port 0 ssh2{cr}"
+            n += 1
+        out.append(ln)
+    return "\n".join(out), n
+
+
 def normalize_log_text(text: str) -> tuple[str, list[str]]:
     """Return (text, notes). notes is empty when nothing was changed."""
+    notes: list[str] = []
+    text, n = _rewrite_legacy_pam(text)
+    if n:
+        notes.append(f"{n} legacy sshd(pam_unix) authentication-failure lines rewritten as 'Failed password' lines (port unknown, written as 0)")
     lines = text.split("\n")
     sample = [ln for ln in lines if ln.strip()][:SAMPLE]
     if len(sample) >= 5 and sum(_looks_wrapped(ln) for ln in sample) / len(sample) >= THRESHOLD:
@@ -36,8 +62,8 @@ def normalize_log_text(text: str) -> tuple[str, list[str]]:
             if body.startswith('"') and body.rstrip().endswith('"'):
                 body = body.rstrip()[1:-1]
             out.append(body + cr)
-        return "\n".join(out), ["every line was wrapped in an extra pair of double quotes: unwrapped before parsing"]
-    return text, []
+        return "\n".join(out), notes + ["every line was wrapped in an extra pair of double quotes: unwrapped before parsing"]
+    return text, notes
 
 
 MAX_UNPACKED = 400 * 1024 * 1024

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+- New signature class: PHP object injection (parameter value starts with a serialized object `O:n:"Class":n:{`); a serialized array or an object quoted inside a string does not match.
+- `ingest` rewrites legacy RHEL-style `sshd(pam_unix)` authentication-failure lines (the only record of a failed ssh login there) into `Failed password` lines, 1:1 and with the port written as 0; modern `pam_unix(sshd:auth)` lines are left alone. LogHub Linux: 0 -> 14 brute-force bursts.
+- `scripts/eval_labeled_csv.py`: request-level evaluation on a labelled web CSV (url view and body view). `docs/PUBLIC_DATASETS.md` has the before/after tables and the limits.
+- Pipeline fingerprint is now `28ff873ef551`; golden regenerated (recall unchanged, 0.94). 313 tests.
+
 ## 0.3.0
 - Cowrie honeypot JSON (public `cyberlab` dataset, also gzipped twice) is read directly by `analyze --auth <file>`: `cowrie.py` maps it onto sshd/cowrie lines, `parser.py` is untouched. Source ids are SHA-256 hashes in that dataset, so they become stable pseudo-addresses in 198.18.0.0/15.
 - New rules: `honeypot_download` (T1105, host and SHA-256 only, never the URL text), `history_evasion` (T1070.003), `tcpip_forward_abuse` (T1090).

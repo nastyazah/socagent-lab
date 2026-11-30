@@ -54,6 +54,9 @@ _EXPLOIT = [re.compile(p, re.I) for p in (
     r"[?&](?:cmd|exec|command|shell)=(?:id|whoami|uname|ls|cat|wget|curl|nc|bash|sh|pwd)\b",
     r"\b(?:eval|base64_decode|system|passthru|shell_exec|phpinfo)\s*\(", r"response\.write\s*\(",
     r"allow_url_include|auto_prepend_file|php://(?:input|filter)|expect://",
+    # PHP object injection: the unserialize() input itself. The value STARTS with an object (O:<len>:"Class":<n>:{...}) or
+    # the object sits directly inside a serialized array/object; an object quoted inside a string (s:19:"O:8:...") does not match.
+    r"(?:^|[=&?;{])[OC]:\d+:\"[\w\\]+\":\d+:\{",
     # log4shell and similar expression injection
     r"\$\{\s*(?:jndi|env|sys|lower|upper|java)[:\s]",
     # scanner probes: mixed quote characters in one value, arithmetic canaries, vendor tokens inside payloads
