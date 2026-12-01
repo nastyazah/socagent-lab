@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.3
+- Documentation synced with the code: README test count (248 -> 317) and rule count (16), limits ("only one real SSH log" was out of date), data/ is no longer tracked, `RESULTS.md` no longer says "no real logs" or "User-Agent and path not tested" (Probe C and defence v4 cover them). New section on the public datasets in README, `docs/PUBLIC_DATASETS.md` (CSIC 2010, LogHub, OJS-IDS) and `docs/LAB_NOTES.md`.
+- Version sync: `pyproject.toml`, `__version__` and the API were still 0.2.0 while the changelog was at 0.3.2.
+- Backfill of the web-scanner step that was never written down: `ingest.py` unwraps files whose every line is wrapped in extra quotes (>= 90 % of lines), signatures by OWASP class, rules `web_scanner_agent` and `web_login_bruteforce` (the rule set is now 16).
+- `tests/test_docs.py` fails when the README test/rule counts, the package versions or the changelog fingerprint drift away from the code.
+- `.gitignore`: `data/` (generated, 72 MB), `.cache/` (model answer cache), `.idea/`.
+
 ## 0.3.2
 - Two more signature classes: server-side include injection (`<!--#exec`, `#include`...) and HTTP header injection (CR/LF in a value followed by `Set-Cookie:`, `Location:`...; also double-encoded).
 - `scripts/eval_csic.py`: request-level evaluation on the CSIC 2010 HTTP dataset. Held-out before the change: 7.0 % (url) / 14.1 % (with body) of attacks, 0 false alarms in 36,000 normal requests; after: 10.0 % / 19.9 %, still 0/36,000.

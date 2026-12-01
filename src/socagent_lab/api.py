@@ -257,7 +257,7 @@ def create_app(settings: Settings | None = None, backend_factory=None, health_pr
     probe = health_probe or ollama_probe
     limit = cfg.max_upload_mb * 1024 * 1024
     busy = threading.Lock()
-    app = FastAPI(title="socagent-lab", version="0.2.0", docs_url="/docs", redoc_url=None)
+    app = FastAPI(title="socagent-lab", version="0.3.3", docs_url="/docs", redoc_url=None)
 
     def run_triage(run_dir: Path, run_id: str, year: int, profile: EnvironmentProfile, custom: bool, labels=None):
         try:

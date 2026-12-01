@@ -1,6 +1,6 @@
 [project]
 name = "socagent-lab"
-version = "0.2.0"
+version = "0.3.3"
 description = "SOC log triage with a local LLM and deterministic rules, plus a lab that measures how far to trust it"
 requires-python = ">=3.10"
 dependencies = []  # the lab, parser and rules are stdlib only

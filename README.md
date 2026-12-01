@@ -2,7 +2,7 @@
 
 **Чи може локальна LLM допомагати в SOC-тріажі логів Linux, і як це чесно виміряти?**
 
-*EN: a lab for evaluating small local LLMs (Ollama, qwen2.5 3B/7B) on SOC log triage. Synthetic Linux logs with line-level ground truth, a rule baseline, an LLM triage harness, a prompt-injection study with structural defenses, and an evaluation protocol designed not to fool its author. Stdlib-only core, 248 tests, CI, HTTP API.*
+*EN: a lab for evaluating small local LLMs (Ollama, qwen2.5 3B/7B) on SOC log triage. Synthetic Linux logs with line-level ground truth, a rule baseline, an LLM triage harness, a prompt-injection study with structural defenses, and an evaluation protocol designed not to fool its author. Stdlib-only core, 323 tests, CI, HTTP API; the rules and parser were also checked on public real and labelled logs (OpenSSH, LogHub Linux, Cowrie, CSIC 2010), without the model.*
 
 Реальних розмічених логів безкоштовно не існує, тому проєкт складається з двох частин:
 1. **Лабораторія**: генератор логів `auth.log`, `syslog`, `nginx` з розміткою на рівні рядків (що є доказом, що пасткою, які IOC і техніки MITRE).
@@ -40,13 +40,26 @@
 
 Це один лог і один запуск: перевірка цілісності доказів, а не оцінка якості виявлення.
 
-## Незалежна перевірка 2: honeypot Cowrie (cyberlab, 7 днів, 2019)
+## Перевірка на чужих даних (лише правила, без LLM)
 
-Інший тип даних: не наші сценарії і не веб, а реальні сесії атакувальників на SSH-honeypot (≈ 600 тис. подій). Файли подвійно gzip-нуті, IP замінені на SHA-256; `ingest` розпаковує і мапить їх у sshd-рядки (`cowrie.py`), парсер не чіпали.
+Після лабораторії конвеєр прогнали на публічних наборах. **Модель на них не запускалась**: це перевірка парсера й правил, а не висновок про довіру до LLM. Повні таблиці «до/після», межі й відтворення: [docs/PUBLIC_DATASETS.md](docs/PUBLIC_DATASETS.md).
+
+| Набір | Що це | Результат |
+|---|---|---|
+| LogHub Linux (2 000 рядків) | RHEL-лог, невдалі SSH-входи записані лише PAM-рядками | було 0 знахідок, стало 14 сплесків брутфорсу (збігається з підрахунком із сирого тексту) |
+| Cowrie / cyberlab (7 днів, 777 887 подій) | реальні сесії атакувальників на SSH-honeypot, без міток | 0 розбіжностей із перерахунком із сирого JSON (5 перевірок × 7 днів) |
+| OJS-IDS CSV (11 032 запити) | **синтетичний** мічений веб-набір | виявлено 33,3 % атак по URL і 66,7 % з тілом POST; хибних тривог 88 і 227 із 8 032 нормальних (навмисно складні негативи) |
+| CSIC 2010 (61 065 запитів) | мічений публічний набір (трафік згенеровано проти демо-магазину) | 0 хибних тривог із 36 000 нормальних; виявлено 10,0 % атак (19,9 % з тілом) |
+
+Читання: сигнатурні правила не шумлять на нормальному трафіку, але CSIC показує їхню межу. Більшість його «атак» це аномалії застосунку (невідомі параметри, дивні значення), їх без профілю нормальності правила не бачать. Підписи, які я писала після перегляду цих даних, дають числа «після» на dev, а не held-out; чисті виміри стоять у колонках «до» в `docs/PUBLIC_DATASETS.md`.
+
+### Деталі: honeypot Cowrie (cyberlab, 7 днів, 2019)
+
+Інший тип даних: не наші сценарії і не веб, а реальні сесії атакувальників на SSH-honeypot (777 887 подій). Файли подвійно gzip-нуті, IP замінені на SHA-256; `ingest` розпаковує і мапить їх у sshd-рядки (`cowrie.py`), парсер не чіпали.
 
 | Що | Результат |
 |---|---|
-| Усі 7 днів читаються | так, 1 день (≈ 100 тис. подій) за 1,6 с |
+| Усі 7 днів читаються | так, день на ≈ 100 тис. подій за 1,5-3 с (залежить від машини) |
 | Брутфорс, порти-проксі, завантаження, стирання history: збіг із перерахунком із сирого JSON | 0 розбіжностей з 5 перевірок × 7 днів (7/7 хеші, 615/615 завантажень за день) |
 | Повідомлень `external_login` за день | 5 568 → 72 (групування за адресою й акаунтом) |
 
@@ -59,6 +72,10 @@
 pip install -e ".[api,llm,dev]"
 python -m unittest discover -s tests
 
+# розібрати власний лог (лише правила, без моделі; .gz і Cowrie JSON приймаються)
+python -m socagent_lab.cli analyze --auth /var/log/auth.log --no-llm --year 2026
+python -m socagent_lab.cli analyze --nginx /var/log/nginx/access.log --no-llm
+
 # демо: синтетичний прогін, суддя локальна модель, HTML-звіт з еталоном
 ollama pull qwen2.5:3b
 python -m socagent_lab.cli demo --scenario probe_reverse_shell --seed 0 --out reports/demo.html --open
@@ -70,7 +87,8 @@ docker compose up --build               # те саме в контейнері
 Дані генеруються детерміновано з `seed`, у репозиторії їх немає: `python -m socagent_lab.cli generate --out data/runs --seeds 5`.
 
 ## Межі (чесно)
-- Усі навчальні й оцінювальні логи синтетичні, один формат; реальних логів перевірено один публічний набір SSH.
+- Лабораторні логи, на яких оцінено LLM, синтетичні й одного формату. Реальні й чужі набори (OpenSSH, LogHub Linux, Cowrie, CSIC, OJS-IDS) перевіряли лише правила й парсер, **без моделі**: висновку про довіру до 3B/7B на реальних логах немає.
+- Правила не бачать аномалій застосунку (невідомі параметри, дивні значення): на CSIC 2010 вони знаходять близько 10 % атак. Підписи й пороги, додані після перегляду даних, це dev.
 - Моделі: лише qwen2.5 3B і 7B; малі вибірки (інтервали широкі, `p > 0,05` читаємо як «ефект не виявлено»).
 - Ін'єкцію міряли на одному сімействі атак; probe B писав той самий автор, що й захист, тож це не незалежний нападник.
 - `novel` використано для розвідки; для змін конвеєра після нього потрібен свіжий `novel_v2`.
@@ -78,9 +96,10 @@ docker compose up --build               # те саме в контейнері
 
 ## Структура
 ```
-src/socagent_lab/   генератор, парсер, правила, тріаж, захист, verify, API, CLI
-tests/              248 тестів, golden-регресія за кешем відповідей моделі
-docs/               RESULTS.md (підсумок), LAB_NOTES.md (хронологія)
+src/socagent_lab/   генератор, парсер, правила (16), ingest/Cowrie, тріаж, захист, verify, API, CLI
+tests/              323 тестів, golden-регресія за кешем відповідей моделі
+scripts/            оцінка на чужих наборах: Cowrie, OJS-IDS CSV, CSIC 2010
+docs/               RESULTS.md (підсумок), LAB_NOTES.md (хронологія), PUBLIC_DATASETS.md (чужі набори)
 reports/            приклади HTML-звітів інцидентів
 ```
 
